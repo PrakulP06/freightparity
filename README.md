@@ -32,7 +32,7 @@ Upload your carrier and warehouse bills in your browser, catch duplicate fees an
 
 ## Cloud Deployment (GitHub → Render)
 1. In **[dashboard.render.com](https://dashboard.render.com)**, create a **Blueprint** from `render.yaml` (Docker runtime, `/api/health` check, **1 GB persistent disk at `/data/sqlite`** — Starter plan required so SQLite persists across deploys).
-2. Add your environment variables in Render's **Environment** dashboard (see `.env.example` — never commit real secrets!):
+2. Add your environment variables in Render's **Environment** dashboard (never commit `.env`!):
    - `PUBLIC_BASE_URL` (your live `https://...onrender.com` URL)
    - `RESEND_API_KEY`, `NOTIFY_FROM`
    - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
@@ -53,7 +53,6 @@ See [DEPLOY_AND_KEYS.md](DEPLOY_AND_KEYS.md) for the complete setup checklist.
 ## Docs
 - [Deploy & Free API Keys Checklist](DEPLOY_AND_KEYS.md)
 - [Cloud Deployment Guide](docs/DEPLOYMENT.md) · [Security Summary](docs/SECURITY.md)
-- [Release Report](RELEASE_REPORT.md) · [Project Handoff](PROJECT_HANDOFF.md)
 - [Pricing & Revenue Model](docs/PRICING_AND_REVENUE_MODEL.md)
 - [Outbound Playbook](docs/OUTBOUND_PLAYBOOK.md) · [SEO & Content Plan](docs/SEO_AND_CONTENT_PLAN.md)
 - [Legal Templates (Draft)](docs/LEGAL_TEMPLATES.md) · [Brand & Copy](docs/BRAND_AND_COPY.md)
