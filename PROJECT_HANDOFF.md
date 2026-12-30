@@ -55,21 +55,18 @@ venture-studio-product/
 │   └── js/                    <-- api.js, router.js, app.js, landing.js, reset-password.js, verify-email.js, views/*
 ├── samples/                   <-- 13 clean + 6 dirty adversarial fixtures
 ├── tests/                     <-- 5 node:test suites (21/21 passing)
-└── docs/                      <-- Product/arch/DB/security/GTM/pricing/legal/deploy docs + research/A01..A10
+└── docs/                      <-- Active docs: DEPLOYMENT, SECURITY, PRICING_AND_REVENUE_MODEL, BRAND_AND_COPY, OUTBOUND_PLAYBOOK, SEO_AND_CONTENT_PLAN, LEGAL_TEMPLATES
 ```
 
-## 4. Quick Commands
+## 4. Cloud Deployment & Quick Commands
 ```powershell
-cd C:\Users\prash\.gemini\antigravity\scratch\venture-studio-product
-
-# Start local server with your .env keys
-$env:PORT="4323"
-$env:PUBLIC_BASE_URL="http://127.0.0.1:4323"
-node --no-warnings=ExperimentalWarning --env-file=.env src/server.js
-
-# Run all tests
+# Run all automated tests (21/21 passing)
 node --no-warnings=ExperimentalWarning --test tests/*.test.js
+
+# Or build & run in Docker
+docker compose up -d --build
 ```
+For production hosting, connect **`PrakulP06/freightparity`** to **Render** using `render.yaml` and paste your env vars into Render's dashboard.
 
 ## 5. Next Steps Before Taking Paying Customers
 1. **Deploy on Render** via `render.yaml` and copy your `.env` keys into Render's Environment dashboard.

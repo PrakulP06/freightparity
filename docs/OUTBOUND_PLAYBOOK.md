@@ -11,7 +11,7 @@
 - **Targeting (Free Search):** Filter People by title (`Logistics Manager`, `Supply Chain Operations`, `Head of Fulfillment`, `Fractional CFO`, `3PL Operations`) + Industry (`Retail`, `E-Commerce`, `Consumer Goods`, `Logistics`).
 - **Daily Cap:** 10–15 tailored connection notes or DMs/day `[Assumption]` (never automate or spam).
 - **DM Script (Value-First, No Pitch Slap):**
-  > "Hi [Name] — I built a local-first freight & 3PL invoice audit tool (runs in SQLite, 0% contingency fee). Happy to run a free 31-day diagnostic on one anonymized CSV to check for duplicate tracking, DIM jumps, or unapproved accessorials — zero obligation. Want to see the sample report?"
+  > "Hi [Name] — I built a cloud-hosted freight & 3PL invoice audit tool (0% contingency fee, nothing to install). Happy to run a free 31-day diagnostic on one anonymized CSV to check for duplicate tracking, DIM jumps, or unapproved accessorials — zero obligation. Want to see the sample report?"
 
 ## 3. Channel B: Upwork Job Proposals (High Intent, $0 Cost)
 - **Saved Searches:** `"freight audit"`, `"parcel invoice"`, `"3PL billing"`, `"EDI 210"`, `"UPS FedEx audit"`, `"WMS reconciliation"`.
