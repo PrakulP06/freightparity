@@ -1,0 +1,19 @@
+# Runtime databases & local artifacts
+data/
+exports/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Dependencies & coverage
+node_modules/
+coverage/
+
+# Environment & local secrets
+.env
+.env.local
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+npm-debug.log*

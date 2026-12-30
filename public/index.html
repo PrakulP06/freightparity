@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreightParity — Keep 100% of Your Freight &amp; 3PL Audit Recoveries</title>
+  <meta name="description" content="Simple cloud-hosted invoice audit software for parcel, LTL freight, and 3PL fulfillment bills. Upload a CSV, catch billing errors, and keep 100% of every refund.">
+  <link rel="icon" type="image/png" href="/assets/fox-favicon.png">
+  <link rel="preload" as="image" href="/assets/fox-run-sheet.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div id="fp-splash" class="fp-splash" aria-hidden="true">
+    <div class="fp-splash-inner">
+      <div class="fp-fox-stage">
+        <div class="fp-fox-sprite fp-fox-sprite--splash" role="img" aria-label="Running fox mascot"></div>
+        <div class="fp-fox-track fp-fox-track--splash" aria-hidden="true"></div>
+      </div>
+      <div class="fp-splash-word">Freight<span>Parity</span></div>
+    </div>
+  </div>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="landing-nav">
+    <div class="container landing-nav-inner">
+      <a href="/" class="brand-lockup" aria-label="FreightParity Home">
+        <img class="brand-fox-img" src="/assets/fox-logo.png" width="54" height="30" alt="" aria-hidden="true">
+        <span><span class="brand-word-freight">Freight</span><span class="brand-word-parity">Parity</span></span>
+      </a>
+
+      <nav class="landing-nav-links" aria-label="Primary">
+        <a href="#roi">Calculator</a>
+        <a href="#preview">Try Free</a>
+        <a href="#rules">Checks</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="landing-nav-actions">
+        <button type="button" id="theme-toggle" class="btn btn-ghost btn-sm" aria-label="Cycle color theme" aria-pressed="false">Theme: Light</button>
+        <button type="button" id="btn-open-auth" class="btn btn-secondary btn-sm">Sign In</button>
+        <button type="button" id="btn-nav-demo" class="btn btn-primary btn-sm">Launch Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-kicker">
+            <span class="local-badge">
+              <span class="local-dot" aria-hidden="true"></span>
+              Cloud-hosted · No setup required
+            </span>
+          </div>
+
+          <h1 class="hero-title">Catch shipping overcharges in minutes. Keep 100% of every refund.</h1>
+
+          <p class="hero-lead">
+            Most invoice auditors take 35%–50% of every dollar they recover (estimate).
+            Upload your parcel, LTL freight, or 3PL invoices in your browser, compare them to your agreed rates, and download ready-to-send claim packets—for one simple monthly plan.
+          </p>
+
+          <div class="hero-ctas">
+            <button type="button" id="btn-hero-demo" class="btn btn-primary btn-lg">Try Interactive Demo</button>
+            <a href="#pricing" class="btn btn-secondary btn-lg">See Plans ($20/mo)</a>
+            <span id="demo-status" class="text-xs text-muted" role="status" aria-live="polite"></span>
+          </div>
+
+          <div class="hero-metrics">
+            <div>
+              <div class="hero-metric-val">100%</div>
+              <div class="hero-metric-lbl">Refunds you keep</div>
+            </div>
+            <div>
+              <div class="hero-metric-val">14 Checks</div>
+              <div class="hero-metric-lbl">Parcel, LTL &amp; 3PL billing</div>
+            </div>
+            <div>
+              <div class="hero-metric-val">From $20</div>
+              <div class="hero-metric-lbl">Cancel anytime, no contracts</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="snapshot-card" aria-label="Sample invoice check preview">
+          <div class="snapshot-head">
+            <span class="snapshot-title">Sample Monthly Check</span>
+            <span class="badge badge-positive">Example</span>
+          </div>
+          <div>
+            <div class="snapshot-row">
+              <div>
+                <div class="snapshot-row-title">Duplicate Tracking Fee</div>
+                <div class="snapshot-row-sub">Parcel carrier · billed twice</div>
+              </div>
+              <span class="snapshot-amt">+$42.50</span>
+            </div>
+            <div class="snapshot-row">
+              <div>
+                <div class="snapshot-row-title">Extra Pick Fee</div>
+                <div class="snapshot-row-sub">3PL warehouse · single-item order</div>
+              </div>
+              <span class="snapshot-amt">+$18.00</span>
+            </div>
+            <div class="snapshot-row">
+              <div>
+                <div class="snapshot-row-title">Weight Re-bill Difference</div>
+                <div class="snapshot-row-sub">LTL freight · above signed BOL</div>
+              </div>
+              <span class="snapshot-amt">+$115.00</span>
+            </div>
+            <div class="snapshot-row">
+              <div>
+                <div class="snapshot-row-title">Commercial Address Surcharge</div>
+                <div class="snapshot-row-sub">Residential fee on a business dock</div>
+              </div>
+              <span class="snapshot-amt">+$11.60</span>
+            </div>
+          </div>
+          <div class="snapshot-total">
+            <span class="text-sm text-muted">Potential credits flagged</span>
+            <span class="snapshot-total-val">$187.10</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live ROI Calculator -->
+    <section id="roi" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Live ROI Calculator</p>
+          <h2 class="section-title">Compare Contingency Percentage Fees vs. Flat-Fee Parity</h2>
+          <p class="section-lead">
+            Updates live as you type. Illustrative industry error-rate and fee benchmarks (estimates) — adjust to match your real carrier spend.
+          </p>
+        </div>
+
+        <div class="roi-grid">
+          <form id="roi-form" class="card flex-col gap-4" novalidate>
+            <div class="field">
+              <label for="roi-spend" class="label">Monthly Freight &amp; 3PL Spend (USD)</label>
+              <input id="roi-spend" name="monthlySpend" type="number" class="input num" min="1000" max="50000000" step="5000" value="150000">
+              <span class="hint">Combined parcel, LTL, and 3PL pick/pack/storage invoices.</span>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="roi-leakage" class="label">Est. Error Rate (%) <span class="text-muted">(est.)</span></label>
+                <input id="roi-leakage" name="leakagePct" type="number" class="input num" min="0.1" max="15" step="0.1" value="2.5">
+              </div>
+
+              <div class="field">
+                <label for="roi-contingency" class="label">Contingency Fee (%) <span class="text-muted">(est.)</span></label>
+                <input id="roi-contingency" name="contingencyPct" type="number" class="input num" min="10" max="60" step="1" value="40">
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="roi-currency" class="label">Currency</label>
+                <select id="roi-currency" name="currency" class="select">
+                  <option value="USD" selected>USD — US Dollar</option>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="GBP">GBP — British Pound</option>
+                  <option value="CAD">CAD — Canadian Dollar</option>
+                  <option value="INR">INR — Indian Rupee</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="roi-tier" class="label">Flat-Fee Tier</label>
+                <select id="roi-tier" name="tierId" class="select">
+                  <option value="starter">Basic ($20/mo)</option>
+                  <option value="growth" selected>Pro ($49/mo)</option>
+                  <option value="agency">Agency ($99/mo)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="roi-status" class="text-xs text-muted" aria-live="polite"></div>
+          </form>
+
+          <div class="card flex-col gap-5" id="roi-results" aria-live="polite">
+            <div class="flex items-start justify-between flex-wrap gap-3">
+              <div>
+                <div class="kpi-label">Estimated Net Savings vs. Contingency / Year</div>
+                <div id="roi-net-savings" class="roi-headline-val">—</div>
+              </div>
+              <span id="roi-multiple-badge" class="badge badge-positive">—× ROI</span>
+            </div>
+
+            <div class="roi-summary-grid">
+              <div class="roi-stat">
+                <div class="roi-stat-label">Annual Freight Spend</div>
+                <div id="roi-annual-spend" class="roi-stat-val">—</div>
+              </div>
+              <div class="roi-stat">
+                <div class="roi-stat-label">Est. Annual Overcharges</div>
+                <div id="roi-leakage-val" class="roi-stat-val">—</div>
+              </div>
+              <div class="roi-stat">
+                <div class="roi-stat-label">Contingency Auditor Cut</div>
+                <div id="roi-contingency-fee" class="roi-stat-val text-critical">—</div>
+              </div>
+              <div class="roi-stat">
+                <div class="roi-stat-label">FreightParity Annual Flat Fee</div>
+                <div id="roi-fp-fee" class="roi-stat-val text-brand">—</div>
+              </div>
+            </div>
+
+            <div class="meter-list" aria-label="Net recovery comparison bars">
+              <div class="meter-row">
+                <div class="meter-head">
+                  <span class="meter-label">Keep with FreightParity (After Flat Fee)</span>
+                  <span id="roi-bar-fp-val" class="meter-value">—</span>
+                </div>
+                <div class="meter-track lg" role="progressbar" aria-label="Net retained with FreightParity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="roi-bar-fp-track">
+                  <div id="roi-bar-fp-fill" class="meter-fill meter-fill-credited"></div>
+                </div>
+              </div>
+
+              <div class="meter-row">
+                <div class="meter-head">
+                  <span class="meter-label">Keep with Contingency Auditor</span>
+                  <span id="roi-bar-cont-val" class="meter-value">—</span>
+                </div>
+                <div class="meter-track lg" role="progressbar" aria-label="Net retained with Contingency Auditor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="roi-bar-cont-track">
+                  <div id="roi-bar-cont-fill" class="meter-fill meter-fill-expected"></div>
+                </div>
+              </div>
+
+              <div class="meter-row">
+                <div class="meter-head">
+                  <span class="meter-label">Lost to Contingency Tax</span>
+                  <span id="roi-bar-tax-val" class="meter-value text-critical">—</span>
+                </div>
+                <div class="meter-track lg" role="progressbar" aria-label="Lost to contingency percentage fee" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="roi-bar-tax-track">
+                  <div id="roi-bar-tax-fill" class="meter-fill meter-fill-overcharge"></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs text-muted">
+              Note: Values are planning estimates only. Verify actual contract terms, fuel schedules, and claim filing windows before budgeting recoveries.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free 1-Month Preview Uploader -->
+    <section id="preview" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Free 1-Month Preview</p>
+          <h2 class="section-title">Drop One Carrier or 3PL Invoice CSV for an Instant Check</h2>
+          <p class="section-lead">
+            Analyzed instantly without creating an account. Hard cap: 10 MiB. No files are saved until you create a workspace.
+          </p>
+        </div>
+
+        <div class="flex-col gap-5">
+          <div id="preview-dropzone" class="dropzone" tabindex="0" role="region" aria-label="Invoice CSV upload dropzone">
+            <div class="font-semibold text-lg">Drag &amp; drop a 1-month invoice CSV or JSON file here</div>
+            <p class="text-sm text-muted">
+              Recommended columns: <code>invoice_number, invoice_date, tracking_number, charge_type, billed_amount, expected_amount</code>
+            </p>
+            <div class="flex items-center gap-3 flex-wrap justify-center">
+              <label for="preview-file-input" class="btn btn-primary">Choose File</label>
+              <input id="preview-file-input" type="file" accept=".csv,.tsv,.json,text/csv,application/json" class="sr-only">
+              <button type="button" id="btn-preview-sample" class="btn btn-secondary">Or Explore Full Demo Dataset</button>
+            </div>
+            <div id="preview-status" class="text-xs text-muted" role="status" aria-live="polite"></div>
+          </div>
+
+          <div id="preview-error" class="callout callout-critical hidden" role="alert"></div>
+
+          <div id="preview-results" class="card hidden" aria-live="polite">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Preview Audit Summary</h3>
+                <p id="preview-file-meta" class="text-xs text-muted mt-1"></p>
+              </div>
+              <button type="button" id="btn-preview-clear" class="btn btn-ghost btn-sm">Clear Preview</button>
+            </div>
+
+            <div id="preview-kpis" class="kpi-grid mb-4"></div>
+            <div id="preview-bars" class="meter-list mb-4"></div>
+            <div id="preview-table-wrap" class="table-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9-Rule Coverage Matrix -->
+    <section id="rules" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Automated Audit Engine</p>
+          <h2 class="section-title">9-Rule Coverage Matrix (14 Executable Rule Codes)</h2>
+          <p class="section-lead">
+            Every finding links directly to a rule code, expected vs. billed formula, claim-window countdown, and verifiable source row—never black-box AI guesses.
+          </p>
+        </div>
+
+        <div class="card card-flush">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Audit Family</th>
+                  <th scope="col">Rule Code(s)</th>
+                  <th scope="col">Domain</th>
+                  <th scope="col">What It Detects</th>
+                  <th scope="col">Required Evidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num">1</td>
+                  <td class="font-semibold">Duplicate Charges</td>
+                  <td><span class="rule-pill">DUP-001</span> <span class="rule-pill">DUP-002</span></td>
+                  <td><span class="badge badge-neutral">All</span></td>
+                  <td>Identical invoice/tracking/charge line duplicates and cross-invoice rebills.</td>
+                  <td>Invoice lines + tracking/PRO #</td>
+                </tr>
+                <tr>
+                  <td class="num">2</td>
+                  <td class="font-semibold">Parcel Base Rate Parity</td>
+                  <td><span class="rule-pill">PAR-RATE</span></td>
+                  <td><span class="badge badge-brand">Parcel</span></td>
+                  <td>Zone/weight billed freight exceeding contracted base tariff table or discount floor.</td>
+                  <td>Invoice + Parcel rate card</td>
+                </tr>
+                <tr>
+                  <td class="num">3</td>
+                  <td class="font-semibold">Late Delivery Guarantee (MBG)</td>
+                  <td><span class="rule-pill">PAR-MBG</span></td>
+                  <td><span class="badge badge-brand">Parcel</span></td>
+                  <td>Guaranteed service deliveries arriving past committed SLA window without weather waiver.</td>
+                  <td>Ship date, delivery timestamp, SLA</td>
+                </tr>
+                <tr>
+                  <td class="num">4</td>
+                  <td class="font-semibold">DIM Weight Over-Cube</td>
+                  <td><span class="rule-pill">PAR-DIM</span></td>
+                  <td><span class="badge badge-brand">Parcel</span></td>
+                  <td>Carrier-audited dimensions exceeding SKU master dims + carton allowance or divisor mismatch.</td>
+                  <td>Invoice dims + SKU master</td>
+                </tr>
+                <tr>
+                  <td class="num">5</td>
+                  <td class="font-semibold">Accessorial Validation</td>
+                  <td><span class="rule-pill">ACC-RESI</span> <span class="rule-pill">ACC-LIFT</span> <span class="rule-pill">ACC-AUTH</span></td>
+                  <td><span class="badge badge-info">Parcel / LTL</span></td>
+                  <td>Residential surcharges on commercial addresses, liftgate on dock-equipped sites, unauthorized add-ons.</td>
+                  <td>Address book + BOL options</td>
+                </tr>
+                <tr>
+                  <td class="num">6</td>
+                  <td class="font-semibold">3PL Pick &amp; Pack / Kitting</td>
+                  <td><span class="rule-pill">3PL-PICK</span> <span class="rule-pill">3PL-KIT</span></td>
+                  <td><span class="badge badge-urgent">3PL</span></td>
+                  <td>Extra unit-pick fees beyond WMS order counts and unapproved kitting/bundle surcharges.</td>
+                  <td>3PL invoice + WMS orders CSV</td>
+                </tr>
+                <tr>
+                  <td class="num">7</td>
+                  <td class="font-semibold">3PL Storage Over-Billing</td>
+                  <td><span class="rule-pill">3PL-STOR</span></td>
+                  <td><span class="badge badge-urgent">3PL</span></td>
+                  <td>Billed pallet, bin, or cubic-foot storage exceeding daily/monthly inventory snapshots.</td>
+                  <td>3PL invoice + storage snapshots</td>
+                </tr>
+                <tr>
+                  <td class="num">8</td>
+                  <td class="font-semibold">3PL Unapproved VAS</td>
+                  <td><span class="rule-pill">3PL-VAS</span></td>
+                  <td><span class="badge badge-urgent">3PL</span></td>
+                  <td>Value-added service charges (labeling, repacking, QC) missing contracted fee or pre-approval.</td>
+                  <td>3PL invoice + contracted VAS rates</td>
+                </tr>
+                <tr>
+                  <td class="num">9</td>
+                  <td class="font-semibold">LTL Re-Weigh &amp; Re-Class</td>
+                  <td><span class="rule-pill">LTL-REWT</span> <span class="rule-pill">LTL-CLSS</span></td>
+                  <td><span class="badge badge-info">LTL</span></td>
+                  <td>Unverified carrier re-weighs or NMFC freight-class bumps diverging from signed BOL weight/density.</td>
+                  <td>LTL invoice + signed BOL/scale ticket</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transparent Pricing -->
+    <section id="pricing" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Transparent Flat-Fee Pricing</p>
+          <h2 class="section-title">No Contingency Split. Cancel Anytime.</h2>
+          <p class="section-lead">
+            Checkout powered by <strong>Dodo Payments</strong> (supports UPI &amp; UPI AutoPay in India, cards worldwide, and handles sales tax, VAT &amp; GST automatically). Start free, pick a monthly plan from <strong>$20/mo</strong>, or run a one-time 12-month catch-up audit.
+          </p>
+          <div class="billing-toggle" role="group" aria-label="Billing interval">
+            <button type="button" class="billing-toggle-btn is-active" data-billing-cycle="monthly" aria-pressed="true">Monthly</button>
+            <button type="button" class="billing-toggle-btn" data-billing-cycle="annual" aria-pressed="false">Annual <span class="badge badge-positive">2 mo free</span></button>
+          </div>
+        </div>
+
+        <div id="pricing-grid" class="pricing-grid" aria-live="polite">
+          <!-- Hydrated dynamically from GET /api/meta; clean fallback cards shown immediately -->
+          <div class="pricing-card">
+            <div>
+              <h3 class="card-title">Basic</h3>
+              <p class="text-xs text-muted mt-1">For small shops checking parcel &amp; 3PL bills</p>
+            </div>
+            <div class="pricing-price">$20<span class="text-sm text-muted"> / mo</span></div>
+            <ul class="pricing-features">
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>1 private workspace (up to 3 carriers/3PLs)</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>All 14 automated audit checks</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Unlimited invoice history</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>CSV, Markdown, HTML &amp; JSON exports</span></li>
+            </ul>
+            <button type="button" class="btn btn-secondary btn-block" data-pricing-action="auth">Get Started</button>
+          </div>
+
+          <div class="pricing-card is-featured">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="card-title">Pro</h3>
+                <span class="badge badge-brand">Most Popular</span>
+              </div>
+              <p class="text-xs text-muted mt-1">Growing brands &amp; multi-warehouse teams</p>
+            </div>
+            <div class="pricing-price">$49<span class="text-sm text-muted"> / mo</span></div>
+            <ul class="pricing-features">
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Up to 3 private workspaces</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Unlimited carriers, LTL &amp; 3PLs</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>EDI-210 import + automated alerts</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Full backup download anytime</span></li>
+            </ul>
+            <button type="button" class="btn btn-primary btn-block" data-pricing-action="auth">Start Pro</button>
+          </div>
+
+          <div class="pricing-card">
+            <div>
+              <h3 class="card-title">Agency</h3>
+              <p class="text-xs text-muted mt-1">Consultants managing multiple client brands</p>
+            </div>
+            <div class="pricing-price">$99<span class="text-sm text-muted"> / mo</span></div>
+            <ul class="pricing-features">
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Unlimited client workspaces &amp; rollup view</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Custom report branding overrides</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>EDI-210 import + automated alerts</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Zero per-dollar recovery commission</span></li>
+            </ul>
+            <button type="button" class="btn btn-secondary btn-block" data-pricing-action="auth">Create Account</button>
+          </div>
+        </div>
+
+        <div class="pricing-extras">
+          <div class="pricing-extra-card">
+            <div>
+              <div class="font-semibold">Free Preview · $0</div>
+              <div class="text-xs text-muted">Try sample data or check a 1-month slice (up to 2 carriers, 31-day window) — no card required.</div>
+            </div>
+            <a href="#preview" class="btn btn-ghost btn-sm">Try Free</a>
+          </div>
+          <div class="pricing-extra-card">
+            <div>
+              <div class="font-semibold">One-Time Audit Pack · <span id="audit-pack-price">$349</span> once</div>
+              <div class="text-xs text-muted">No subscription needed: 12-month catch-up check with unlimited carriers, EDI-210 &amp; full exports.</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-audit-pack-cta">Get Pack</button>
+          </div>
+        </div>
+
+        <p id="pricing-provider-note" class="text-xs text-muted mt-4"></p>
+      </div>
+    </section>
+
+    <!-- Honest Limitations Callout -->
+    <section id="limitations" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Honest Scope &amp; Limitations</p>
+          <h2 class="section-title">What FreightParity Does Not Do</h2>
+          <p class="section-lead">
+            Finance and ops leaders deserve clarity before importing a single invoice. Here are the deliberate boundaries of this release.
+          </p>
+        </div>
+
+        <div class="limitations-grid">
+          <div class="limitation-card">
+            <h3>No OCR or Scanned PDF Parsing</h3>
+            <p>FreightParity requires structured CSV, TSV, or JSON exports from your carrier portal, ERP, or WMS. Scanned paper bills of lading and image PDFs are not parsed automatically.</p>
+          </div>
+          <div class="limitation-card">
+            <h3>No Carrier Portal Scrapers or Auto-Filing</h3>
+            <p>We never store your UPS/FedEx/DHL passwords, scrape portals, or file claims automatically. You export clean dispute packets and submit through official carrier channels.</p>
+          </div>
+          <div class="limitation-card">
+            <h3>Estimates Require Human Verification</h3>
+            <p>Every flagged variance is an automated audit estimate. Verify against signed BOLs, current tariff addenda, weather waivers, and scale tickets before submitting a claim.</p>
+          </div>
+          <div class="limitation-card">
+            <h3>Cloud-Hosted As-Is Software</h3>
+            <p>Your workspaces are isolated per organization in our cloud app. Provided as-is with no uptime SLA and no substitute for legal, tariff, tax, or CPA advice.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Frequently Asked Questions</p>
+          <h2 class="section-title">Answers Before You Run Your First Audit</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>How is my company's invoice data kept private?</summary>
+            <div class="faq-answer">Each workspace is strictly isolated per organization so one account can never see another's rate cards or invoices. You can export your reports or permanently delete your workspace data from Settings anytime.</div>
+          </details>
+          <details class="faq-item">
+            <summary>What payment methods are accepted (including UPI)?</summary>
+            <div class="faq-answer">Checkout runs through Dodo Payments, which supports UPI and UPI AutoPay in India (Google Pay, PhonePe, Paytm, BHIM), RuPay, Visa/Mastercard, and global sales tax, VAT &amp; GST handling automatically.</div>
+          </details>
+          <details class="faq-item">
+            <summary>How is claim-window urgency calculated?</summary>
+            <div class="faq-answer">Each workspace configures CRITICAL, URGENT, and SOON day thresholds against carrier filing deadlines (e.g., 15 days for parcel MBG). Expiring dollars surface first in the Dashboard and Workbench.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Can I export everything if I decide to stop using FreightParity?</summary>
+            <div class="faq-answer">Yes. Export individual reports in CSV, Markdown, HTML, or JSON, or download a complete backup file directly from Settings at any time.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="disclaimer-bar" role="note">
+        Automated audit estimates — verify against signed BOLs/contracts before filing claims. Provided 'as-is' without uptime SLA. Not legal, tax, or CPA advice.
+      </div>
+      <div class="footer-bottom">
+        <span>FreightParity · Cloud Freight &amp; 3PL Invoice Audits</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal (Sign-In / Register / Forgot Password) -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="auth-modal-title" class="modal-title">Account Access</h2>
+        <button type="button" id="btn-close-auth" class="btn btn-ghost btn-icon" aria-label="Close sign in dialog">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="tab-btn" role="tab" id="tab-login" aria-selected="true" data-auth-tab="login">Sign In</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-register" aria-selected="false" data-auth-tab="register">Register</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-forgot" aria-selected="false" data-auth-tab="forgot">Forgot Password</button>
+        </div>
+
+        <div id="auth-feedback" class="callout hidden" role="status" aria-live="polite"></div>
+
+        <form id="form-login" class="flex-col gap-3" novalidate>
+          <a id="btn-google-signin" href="/api/auth/google/start" class="btn btn-google btn-block">Continue with Google</a>
+          <div class="auth-divider">or use email</div>
+          <div class="field">
+            <label for="login-email" class="label">Email</label>
+            <input id="login-email" name="email" type="email" class="input" autocomplete="email" required placeholder="you@company.com">
+          </div>
+          <div class="field">
+            <label for="login-password" class="label">Password</label>
+            <input id="login-password" name="password" type="password" class="input" autocomplete="current-password" required placeholder="••••••••">
+          </div>
+          <div id="login-totp-wrap" class="field hidden">
+            <label for="login-totp" class="label">2FA Code (or Backup Code)</label>
+            <input id="login-totp" name="totpCode" type="text" class="input mono" autocomplete="one-time-code" placeholder="123456">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block mt-2">Sign In</button>
+        </form>
+
+        <form id="form-register" class="flex-col gap-3 hidden" novalidate>
+          <a id="btn-google-register" href="/api/auth/google/start" class="btn btn-google btn-block">Continue with Google</a>
+          <div class="auth-divider">or use email</div>
+          <div class="field">
+            <label for="reg-name" class="label">Full Name (Optional)</label>
+            <input id="reg-name" name="name" type="text" class="input" autocomplete="name" placeholder="Alex Rivera">
+          </div>
+          <div class="field">
+            <label for="reg-email" class="label">Email</label>
+            <input id="reg-email" name="email" type="email" class="input" autocomplete="email" required placeholder="controller@brand.com">
+          </div>
+          <div class="field">
+            <label for="reg-password" class="label">Password</label>
+            <input id="reg-password" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block mt-2">Create Account</button>
+        </form>
+
+        <form id="form-forgot" class="flex-col gap-3 hidden" novalidate>
+          <p class="text-sm text-muted">Enter your account email to request a password reset link.</p>
+          <div class="field">
+            <label for="forgot-email" class="label">Email</label>
+            <input id="forgot-email" name="email" type="email" class="input" autocomplete="email" required placeholder="controller@brand.com">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block mt-2">Send Reset Request</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/landing.js"></script>
+</body>
+</html>

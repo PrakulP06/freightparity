@@ -1,0 +1,31 @@
+{
+  "name": "freightparity",
+  "version": "1.0.0",
+  "description": "Local-first, zero-dependency 3PL, LTL, and small-parcel invoice audit engine, claim-window tracker, and dispute packet generator.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "bin": {
+    "freightparity": "./bin/cli.js"
+  },
+  "main": "./src/server.js",
+  "exports": {
+    ".": "./src/server.js",
+    "./engine": "./src/engine/rules.js",
+    "./core": "./src/engine/core.js",
+    "./db": "./src/db.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "cli": "node bin/cli.js",
+    "seed": "node bin/cli.js seed-demo",
+    "test": "node --test tests/*.test.js",
+    "test:quiet": "node --no-warnings=ExperimentalWarning --test tests/*.test.js",
+    "license:gen": "node bin/cli.js license-gen"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "license": "UNLICENSED"
+}

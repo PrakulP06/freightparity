@@ -1,0 +1,4 @@
+invoice_number,invoice_date,tracking_number,order_id,service_code,charge_type,charge_code,description,dest_street1,billed_amount
+INV-INJ-001,2026-12-15,1Z999FJ0000000001,"=CMD|'/C calc'!A0",GROUND,FREIGHT,BASE,"+SUM(1,1) Freight line with formula payload","@HYPERLINK(""http://evil.example"",""Click"")",45.00
+INV-INJ-001,2026-12-15,1Z999FJ0000000002,ORD-INJ-02,GROUND,ACCESSORIAL,RES,"-2+3+cmd|'/C notepad'!A0 Residential surcharge",1450 Industrial Parkway,6.45
+INV-INJ-001,2026-12-15,1Z999FJ0000000003,ORD-INJ-03,GROUND,FREIGHT,BASE,"=1+1 Clean numeric amount with formula description",880 Harbor Boulevard,18.25

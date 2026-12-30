@@ -1,0 +1,8 @@
+invoice_number,invoice_date,tracking_number,order_id,service_code,charge_type,charge_code,description,currency,billed_weight_lb,billed_amount
+INV-EU-2026-01,2026-12-10,1Z999EU0000000001,ORD-EU-101,GROUND,FREIGHT,BASE,EU parcel linehaul freight (comma decimal),EUR,18.5,"1.240,50"
+INV-EU-2026-01,2026-12-10,1Z999EU0000000001,ORD-EU-101,GROUND,OTHER,VAT,Import VAT 19% (tax line - excluded from overcharge),EUR,18.5,"235,70"
+INV-EU-2026-02,2026-12-12,1Z999EU0000000001,ORD-EU-101,GROUND,FREIGHT,BASE,Duplicate tracking row billed again in EUR,EUR,18.5,"1.240,50"
+INV-EU-2026-02,2026-12-12,1Z999EU0000000002,ORD-EU-102,GROUND,FREIGHT,BASE,US dollar symbol formatted freight charge,USD,12.0,"$145.00"
+INV-EU-2026-02,2026-12-12,1Z999EU0000000002,ORD-EU-102,GROUND,OTHER,GST,Goods and Services Tax (tax line - must not overcharge),USD,12.0,"$18.85"
+INV-EU-2026-02,2026-12-12,1Z999EU0000000003,ORD-EU-103,GROUND,OTHER,TAX,State Sales Tax pass-through,USD,4.0,"$6.25"
+INV-EU-2026-02,2026-12-12,1Z999EU0000000004,ORD-EU-104,GROUND,OTHER,CREDIT,Accounting credit adjustment in parentheses,USD,4.0,"(45.20)"

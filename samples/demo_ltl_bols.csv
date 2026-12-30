@@ -1,0 +1,5 @@
+bol_number,pro_number,ship_date,signed_weight_lb,length_in,width_in,height_in,pallet_count,nmfc_code,nmfc_class,authorized_accessorials
+BOL-7701,PRO-990101,2026-07-05,640,48,40,32,1,169000,70,[]
+BOL-7702,PRO-990102,2026-12-07,720,48,40,36,1,169000,70,[]
+BOL-7703,PRO-990103,2026-12-09,580,48,40,30,1,169000,70,"[""LIFT""]"
+BOL-7704,PRO-990104,2026-12-17,600,48,40,32,1,169000,70,[]

@@ -1,0 +1,46 @@
+vendor_code,name,service_code,effective_from,effective_to,discount_pct,min_charge,fuel_surcharge_pct,dim_divisor,zone,min_weight_lb,max_weight_lb,base_rate,per_lb_over,accessorial_schedule_json,fee_schedule_json,notes
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,2,0,1,9.20,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: 25% off list; $8.50 min; 12% fuel; 166 DIM divisor.
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,2,1,5,12.00,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 2 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,2,5,10,15.60,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 2 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,2,10,20,20.80,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 2 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,2,20,50,30.00,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 2 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,2,50,150,46.40,0.65,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 2 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,4,0,1,10.20,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 4 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,4,1,5,13.00,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 4 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,4,5,10,16.60,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 4 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,4,10,20,21.80,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 4 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,4,20,50,31.00,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 4 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,4,50,150,47.40,0.65,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 4 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,5,0,1,10.80,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 5 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,5,1,5,13.60,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 5 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,5,5,10,17.20,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 5 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,5,10,20,22.40,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 5 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,5,20,50,31.60,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 5 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,5,50,150,48.00,0.65,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 5 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,6,0,1,12.60,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 6 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,6,1,5,15.40,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 6 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,6,5,10,19.00,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 6 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,6,10,20,24.20,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 6 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,6,20,50,33.40,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 6 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,6,50,150,49.80,0.65,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 6 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,8,0,1,15.00,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 8 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,8,1,5,17.80,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 8 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,8,5,10,21.40,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 8 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,8,10,20,26.60,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 8 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,8,20,50,35.80,0.00,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 8 tier
+UPS_US,UPS Ground Commercial 2026 (Demo),GROUND,2025-12-28,,25.0,8.50,12.0,166,8,50,150,52.20,0.65,"{""RES"":495,""DAS"":395,""AHS"":1800,""LIFT"":""EXCLUDED"",""INSIDE"":""EXCLUDED""}",{},SAMPLE — DEMO DATA: Zone 8 tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,2,0,5,24.80,0.00,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: MBG-eligible guaranteed 2-day air tariff.
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,2,5,15,41.20,0.00,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 2 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,2,15,50,72.60,1.20,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 2 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,4,0,5,26.80,0.00,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 4 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,4,5,15,44.20,0.00,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 4 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,4,15,50,76.60,1.20,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 4 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,5,0,5,28.00,0.00,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 5 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,5,5,15,46.00,0.00,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 5 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,5,15,50,79.00,1.20,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 5 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,6,0,5,31.60,0.00,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 6 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,6,5,15,51.40,0.00,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 6 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,6,15,50,86.20,1.20,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 6 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,8,0,5,36.40,0.00,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 8 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,8,5,15,58.60,0.00,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 8 2DAY tier
+UPS_US,UPS 2nd Day Air Guaranteed (Demo),2DAY,2025-12-28,,20.0,16.00,12.0,166,8,15,50,95.80,1.20,"{""RES"":495,""DAS"":395}",{},SAMPLE — DEMO DATA: Zone 8 2DAY tier

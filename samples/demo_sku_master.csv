@@ -1,0 +1,7 @@
+sku,description,length_in,width_in,height_in,actual_weight_lb,is_kit,kit_component_count,kit_bom_json,pallet_slot_factor
+HP-PACK-20L,HarborPeak Daypack 20L,18,12,6,2.4,0,0,[],0.05
+HP-TENT-2P,Trailhead Tent 2-Person,22,8,8,5.8,0,0,[],0.12
+HP-STOVE-PRO,Alpine Camp Stove Pro,10,8,6,3.2,0,0,[],0.04
+HP-MUG-TI,Titanium Camp Mug 450ml,5,5,5,0.4,0,0,[],0.01
+HP-COOLER-45,Insulated Hard Cooler 45QT,26,17,16,24,0,0,[],0.25
+HP-KIT-CAMP,Weekend Camp Bundle Kit (3-piece pre-kitted),24,14,10,9.4,1,3,"[{""sku"":""HP-TENT-2P"",""qty"":1},{""sku"":""HP-STOVE-PRO"",""qty"":1},{""sku"":""HP-MUG-TI"",""qty"":1}]",0.15

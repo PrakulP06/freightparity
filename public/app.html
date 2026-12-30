@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreightParity — Freight &amp; 3PL Audit App</title>
+  <link rel="icon" type="image/png" href="/assets/fox-favicon.png">
+  <link rel="preload" as="image" href="/assets/fox-run-sheet.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div id="fp-splash" class="fp-splash" aria-hidden="true">
+    <div class="fp-splash-inner">
+      <div class="fp-fox-stage">
+        <div class="fp-fox-sprite fp-fox-sprite--splash" role="img" aria-label="Running fox mascot"></div>
+        <div class="fp-fox-track fp-fox-track--splash" aria-hidden="true"></div>
+      </div>
+      <div class="fp-splash-word">Freight<span>Parity</span></div>
+    </div>
+  </div>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Workspace Navigation">
+      <div class="sidebar-brand">
+        <a href="/" class="brand-lockup" aria-label="FreightParity Home">
+          <img class="brand-fox-img" src="/assets/fox-logo.png" width="47" height="26" alt="" aria-hidden="true">
+          <span><span class="brand-word-freight">Freight</span><span class="brand-word-parity">Parity</span></span>
+        </a>
+        <button type="button" id="btn-close-sidebar" class="btn btn-ghost btn-icon mobile-menu-btn" aria-label="Close navigation menu">×</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main sections">
+        <a href="#/dashboard" class="nav-item" data-route="dashboard">
+          <span>Dashboard</span>
+          <span class="nav-shortcut" aria-hidden="true">Alt+1</span>
+        </a>
+        <a href="#/workbench" class="nav-item" data-route="workbench">
+          <span>Workbench</span>
+          <span class="nav-shortcut" aria-hidden="true">Alt+2</span>
+        </a>
+        <a href="#/onboarding" class="nav-item" data-route="onboarding">
+          <span>Import &amp; Rate Cards</span>
+          <span class="nav-shortcut" aria-hidden="true">Alt+3</span>
+        </a>
+        <a href="#/reports" class="nav-item" data-route="reports">
+          <span>Reports &amp; Packets</span>
+          <span class="nav-shortcut" aria-hidden="true">Alt+4</span>
+        </a>
+        <a href="#/settings" class="nav-item" data-route="settings">
+          <span>Settings &amp; Billing</span>
+          <span class="nav-shortcut" aria-hidden="true">Alt+5</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="flex items-center gap-2">
+          <span class="local-dot" aria-hidden="true"></span>
+          <span>Cloud-Hosted Workspace</span>
+        </div>
+        <div id="sidebar-user-email" class="truncate text-xs">Cloud Session</div>
+        <a href="/" class="text-xs">← Back to Overview</a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="app-main">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-mobile-menu" class="btn btn-ghost btn-icon mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="app-sidebar">☰</button>
+
+          <label for="workspace-switcher" class="sr-only">Active Workspace</label>
+          <select id="workspace-switcher" class="select select-sm workspace-switcher" aria-label="Switch workspace">
+            <option value="">Loading workspaces…</option>
+          </select>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" id="btn-run-audit" class="btn btn-primary btn-sm" disabled>Run Audit</button>
+          <button type="button" id="btn-theme-toggle" class="btn btn-secondary btn-sm" aria-label="Cycle color theme" aria-pressed="false">Theme: Light</button>
+          <button type="button" id="btn-logout" class="btn btn-ghost btn-sm hidden">Sign Out</button>
+        </div>
+      </header>
+
+      <!-- Persistent Demo Data Banner -->
+      <div id="demo-banner" class="banner-demo hidden" role="status" aria-live="polite">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="banner-demo-badge">SAMPLE — DEMO DATA</span>
+          <span>You are viewing an illustrative freight &amp; 3PL audit workspace. Verify all production figures against signed BOLs/contracts.</span>
+        </div>
+        <button type="button" id="btn-reset-demo" class="btn btn-secondary btn-sm">Reset Demo</button>
+      </div>
+
+      <!-- View Root -->
+      <main id="main-content" class="main-content" tabindex="-1">
+        <div class="card">
+          <p class="text-muted">Loading FreightParity workspace…</p>
+        </div>
+      </main>
+
+      <!-- Footer Disclaimer -->
+      <footer class="app-footer">
+        <span>Automated audit estimates — verify against signed BOLs/contracts before filing claims. Provided 'as-is' without uptime SLA. Not legal, tax, or CPA advice.</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Live Toast Region -->
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-root-title"></div>
+
+  <!-- Slide-Over Drawer Root -->
+  <div id="drawer-root" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-root-title"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

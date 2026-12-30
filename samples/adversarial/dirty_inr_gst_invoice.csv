@@ -1,0 +1,7 @@
+invoice_number,invoice_date,tracking_number,order_id,service_code,charge_type,charge_code,description,currency,billed_weight_lb,billed_amount
+INV-INR-2026-01,2026-12-18,AWB-IN-000101,ORD-IN-501,GROUND,FREIGHT,BASE,Domestic surface parcel freight (INR),INR,5.5,"₹1,245.00"
+INV-INR-2026-01,2026-12-18,AWB-IN-000101,ORD-IN-501,GROUND,OTHER,CGST,Central GST 9% (tax line separated from freight),INR,5.5,"₹112.05"
+INV-INR-2026-01,2026-12-18,AWB-IN-000101,ORD-IN-501,GROUND,OTHER,SGST,State GST 9% (tax line separated from freight),INR,5.5,"₹112.05"
+INV-INR-2026-01,2026-12-18,AWB-IN-000102,ORD-IN-502,2DAY,FREIGHT,BASE,Express air freight (INR),INR,12.0,"INR 2,500.00"
+INV-INR-2026-01,2026-12-18,AWB-IN-000102,ORD-IN-502,2DAY,OTHER,CGST,Central GST 9% on express freight,INR,12.0,"₹225.00"
+INV-INR-2026-01,2026-12-18,AWB-IN-000102,ORD-IN-502,2DAY,OTHER,SGST,State GST 9% on express freight,INR,12.0,"₹225.00"

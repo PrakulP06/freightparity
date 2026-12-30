@@ -1,0 +1,53 @@
+# FreightParity — Render Cloud SaaS Blueprint
+#
+# NOTE ON PERSISTENT STORAGE:
+# - Render's free tier uses an ephemeral disk that wipes SQLite on sleep/redeploy.
+# - The `disk:` mount below requires a paid Render instance (starter ~ $7/mo).
+# - For $0 testing before launch, run locally + Cloudflare Tunnel (see DEPLOY_AND_KEYS.md).
+
+services:
+  - type: web
+    name: freightparity
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: freightparity-sqlite
+      mountPath: /data/sqlite
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4310"
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_PATH
+        value: /data/sqlite/app.sqlite
+      - key: DATA_DIR
+        value: /data
+      - key: TRUST_PROXY
+        value: "true"
+      - key: EMAIL_MX_CHECK_ENABLED
+        value: "true"
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: NOTIFY_FROM
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: DODO_CHECKOUT_URL
+        sync: false
+      - key: DODO_WEBHOOK_SECRET
+        sync: false
+      - key: DODO_API_KEY
+        sync: false
+      - key: DODO_PRODUCT_IDS_JSON
+        sync: false
+      - key: LICENSE_PUBLIC_KEY_PEM
+        sync: false

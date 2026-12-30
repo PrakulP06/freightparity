@@ -1,0 +1,6 @@
+company_name,street1,city,state,postal_code,country,address_type,has_liftgate_required,verification_source
+Summit Gear Warehouse,1450 Industrial Parkway,Columbus,OH,43228,US,COMMERCIAL_DOCK,0,wms_verified
+Pacific Retail Distribution,880 Harbor Boulevard,Tacoma,WA,98421,US,COMMERCIAL_DOCK,0,bol_signed
+Northgate Sporting DC,2100 Commerce Drive,Dallas,TX,75234,US,COMMERCIAL_DOCK,0,wms_verified
+Metro Field Supply,625 Freight Way,Newark,NJ,07105,US,COMMERCIAL_DOCK,0,bol_signed
+Cedar Creek Outfitters,412 Oak Street,Boulder,CO,80302,US,RESIDENTIAL,1,manual

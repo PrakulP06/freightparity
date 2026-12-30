@@ -1,0 +1,8 @@
+invoice_number,invoice_date,due_date,pro_number,bol_number,ship_date,service_code,charge_type,charge_code,description,qty,billed_weight_lb,billed_nmfc_class,dest_street1,dest_city,dest_state,dest_postal_code,dest_country,billed_amount
+INV-LTL-URG-01,2026-07-07,2026-08-06,PRO-990101,BOL-7701,2026-07-05,LTL_FAK,FREIGHT,BASE,LTL freight re-weighed from 640 lb to 825 lb,1,825,70,1450 Industrial Parkway,Columbus,OH,43228,US,468.00
+INV-LTL-OPEN-01,2026-12-10,2027-01-09,PRO-990102,BOL-7702,2026-12-07,LTL_FAK,FREIGHT,BASE,LTL freight re-classed from NMFC 70 to 100,1,720,100,880 Harbor Boulevard,Tacoma,WA,98421,US,415.00
+INV-LTL-OPEN-01,2026-12-10,2027-01-09,PRO-990102,BOL-7702,2026-12-07,LTL_FAK,ACCESSORIAL,LIFT,Liftgate Delivery (not authorized on BOL),1,720,70,880 Harbor Boulevard,Tacoma,WA,98421,US,65.00
+INV-LTL-OPEN-01,2026-12-10,2027-01-09,PRO-990102,BOL-7702,2026-12-07,LTL_FAK,ACCESSORIAL,INSIDE,Inside Delivery (EXCLUDED by contract),1,720,70,880 Harbor Boulevard,Tacoma,WA,98421,US,125.00
+INV-LTL-OPEN-01,2026-12-10,2027-01-09,PRO-990103,BOL-7703,2026-12-09,LTL_FAK,ACCESSORIAL,APPT,Delivery Appointment Fee (over $35 cap),1,580,70,2100 Commerce Drive,Dallas,TX,75234,US,85.00
+INV-LTL-OPEN-01,2026-12-10,2027-01-09,PRO-990103,BOL-7703,2026-12-09,LTL_FAK,ACCESSORIAL,LIFT,Authorized Liftgate Delivery per BOL-7703,1,580,70,2100 Commerce Drive,Dallas,TX,75234,US,65.00
+INV-LTL-OPEN-01,2026-12-10,2027-01-09,PRO-990103,BOL-7703,2026-12-09,LTL_FAK,FREIGHT,BASE,LTL freight clean baseline,1,580,70,2100 Commerce Drive,Dallas,TX,75234,US,245.00

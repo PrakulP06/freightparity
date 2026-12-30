@@ -1,0 +1,39 @@
+# FreightParity — Local / VPS Docker Compose with persistent SQLite WAL volume
+services:
+  freightparity:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: freightparity
+    restart: unless-stopped
+    ports:
+      - "4310:4310"
+    environment:
+      NODE_ENV: production
+      PORT: "4310"
+      HOST: "0.0.0.0"
+      DB_PATH: /data/sqlite/app.sqlite
+      SQLITE_JOURNAL_MODE: WAL
+      # Optional billing & offline Ed25519 license verification keys:
+      # LICENSE_PUBLIC_KEY: ""
+      # LEMONSQUEEZY_WEBHOOK_SECRET: ""
+      # DODO_WEBHOOK_SECRET: ""
+      # STRIPE_WEBHOOK_SECRET: ""
+    volumes:
+      - freightparity_sqlite:/data/sqlite
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4310/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  freightparity_sqlite:
+    driver: local

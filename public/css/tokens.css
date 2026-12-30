@@ -1,0 +1,440 @@
+/* ============================================================================
+   FreightParity Design Tokens — public/css/tokens.css
+   100% Offline | Zero External CDNs | WCAG 2.2 AA/AAA Verified
+   Aesthetic: "Ledger & Bill of Lading" (Maritime Cargo Green + Waybill Paper)
+   ============================================================================ */
+
+/* --- Self-Hosted Humanist Fonts (Flexport: Source Sans 3 + Curri: IBM Plex Mono) --- */
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/source-sans-3-400-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-700.woff2") format("woff2");
+}
+
+:root {
+  /* --- Offline Self-Hosted Typography Stacks --- */
+  --font-sans: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-serif-legal: Georgia, "Times New Roman", Times, serif;
+
+  /* --- Type Scale --- */
+  --text-display: clamp(2rem, 4vw, 2.75rem);
+  --text-h1:      1.75rem;   /* 28px */
+  --text-h2:      1.25rem;   /* 20px */
+  --text-h3:      1rem;      /* 16px */
+  --text-kpi:     1.625rem;  /* 26px */
+  --text-kpi-lg:  2.125rem;  /* 34px */
+  --text-body-lg: 1rem;      /* 16px */
+  --text-body:    0.875rem;  /* 14px */
+  --text-table:   0.8125rem; /* 13px */
+  --text-label:   0.75rem;   /* 12px */
+  --text-xs:      0.75rem;   /* 12px alias */
+  --text-micro:   0.6875rem; /* 11px */
+
+  /* --- Spacing Scale (4px base grid) --- */
+  --space-1:  0.25rem;  /*  4px */
+  --space-2:  0.5rem;   /*  8px */
+  --space-3:  0.75rem;  /* 12px */
+  --space-4:  1rem;     /* 16px */
+  --space-5:  1.25rem;  /* 20px */
+  --space-6:  1.5rem;   /* 24px */
+  --space-8:  2rem;     /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+
+  /* --- Border Radius (Crisp Ledger Geometry) --- */
+  --radius-xs:   2px;
+  --radius-sm:   4px;
+  --radius-md:   6px;
+  --radius-lg:   8px;
+  --radius-xl:   12px;
+  --radius-pill: 9999px;
+
+  /* --- Layout Metrics --- */
+  --sidebar-w:     236px;
+  --topbar-h:      56px;
+  --drawer-w:      520px;
+  --container-max: 1200px;
+  --app-max:       1520px;
+
+  /* --- Z-Index Layers --- */
+  --z-sticky-thead: 10;
+  --z-topbar:       20;
+  --z-bulkbar:      30;
+  --z-dropdown:     40;
+  --z-drawer:       50;
+  --z-modal:        60;
+  --z-toast:        70;
+
+  /* --- Motion --- */
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast:    120ms;
+  --dur-base:    180ms;
+}
+
+/* ============================================================================
+   Default Light Mode — Warm Waybill Paper & Maritime Cargo Green
+   ============================================================================ */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-canvas:        #F6F7F5;
+  --bg-sidebar:       #EFF2EF;
+  --bg-surface:       #FFFFFF;
+  --bg-subtle:        #EDF0ED;
+  --bg-thead:         #EEF1EE;
+  --bg-hover:         #E5EAE7;
+  --bg-row-selected:  #E8F3EF;
+  --bg-row-critical:  #FDF2F1;
+  --bg-sidebar-act:   #DFEEE9;
+  --bg-hero-ink:      #0E1C1A;
+  --bg-tooltip:       #0E1C1A;
+  --bg-rule-pill:     #1D2B30;
+  --bg-backdrop:      rgba(14, 28, 26, 0.48);
+
+  /* Text / Ink */
+  --text-primary:     #0F171A;
+  --text-secondary:   #2E3A40;
+  --text-muted:       #4B585F;
+  --text-thead:       #47545B;
+  --text-sidebar-mut: #4A575E;
+  --text-placeholder: #5E6C73;
+  --text-on-ink:      #F4F7F6;
+  --text-on-ink-mut:  #B3C7C2;
+  --text-rule-pill:   #E7EFEC;
+
+  /* Brand: Maritime Cargo Green */
+  --brand-solid:      #0D5C4B;
+  --brand-hover:      #094538;
+  --brand-text:       #0D5C4B;
+  --brand-link:       #0A4B3D;
+  --brand-soft:       #E4F2EE;
+  --brand-soft-hover: #D3EAE3;
+  --brand-soft-text:  #0A4B3D;
+  --brand-soft-h-txt: #083D32;
+  --brand-spark:      #5CE0BC;
+  --on-brand:         #FFFFFF;
+
+  /* Borders */
+  --border-default:   #D3DAD6;
+  --border-subtle:    #E2E7E4;
+  --border-strong:    #6B7A80;
+  --border-control:   #75848A;
+  --focus-ring:       #0D5C4B;
+
+  /* Semantic Status & Claim-Window Cliffs */
+  --positive-solid:   #0F593E;
+  --positive-bg:      #E3F3EC;
+  --positive-text:    #0F593E;
+  --positive-border:  #7BB79F;
+
+  --warning-solid:    #945000;
+  --warning-bg:       #FDF1DC;
+  --warning-text:     #7C4300;
+  --warning-border:   #D5A35A;
+
+  --soon-bg:          #F8F2D6;
+  --soon-text:        #6B4D00;
+  --soon-border:      #C8B25D;
+
+  --critical-solid:   #A8201A;
+  --critical-bg:      #FBE7E6;
+  --critical-text:    #961C18;
+  --critical-banner:  #7D1713;
+  --critical-border:  #D7817D;
+
+  --info-bg:          #E4EEF3;
+  --info-text:        #1F4B63;
+  --info-border:      #82ADC2;
+
+  --neutral-bg:       #EBEEF0;
+  --neutral-text:     #37444B;
+  --neutral-border:   #9AA6AC;
+
+  /* Demo Banner */
+  --demo-bg:          #FBF4DC;
+  --demo-text:        #5E4200;
+  --demo-border:      #C9A63B;
+
+  /* CLI Terminal Block */
+  --cli-bg:           #0F191C;
+  --cli-text:         #E2F1EC;
+  --cli-comment:      #8EA8A0;
+  --cli-flag:         #66E0C0;
+  --cli-warn:         #F6C16C;
+
+  /* Data Visualization Palette (HTML/CSS Bars & Meters) */
+  --chart-parcel:     #0D5C4B;
+  --chart-ltl:        #285E7A;
+  --chart-3pl:        #9A5B0A;
+  --chart-overcharge: #B42A24;
+  --chart-disputed:   #7A4F2B;
+  --chart-credited:   #166E4D;
+  --chart-expected:   #52626A;
+  --chart-waived:     #6C787E;
+  --chart-track:      #E6EBE8;
+  --chart-grid:       #D7DDD9;
+  --chart-axis-text:  #4B585F;
+
+  /* Elevation */
+  --shadow-none:   none;
+  --shadow-xs:     0 1px 2px rgba(15, 23, 26, 0.05);
+  --shadow-sm:     0 1px 3px rgba(15, 23, 26, 0.08), 0 1px 2px rgba(15, 23, 26, 0.04);
+  --shadow-md:     0 6px 16px rgba(15, 23, 26, 0.10), 0 2px 4px rgba(15, 23, 26, 0.05);
+  --shadow-drawer: -8px 0 28px rgba(15, 23, 26, 0.14);
+  --shadow-modal:  0 18px 44px rgba(15, 23, 26, 0.22);
+}
+
+/* ============================================================================
+   High-Contrast Dark Mode — [data-theme="dark"]
+   ============================================================================ */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas:        #0B1012;
+  --bg-sidebar:       #0F1619;
+  --bg-surface:       #131B1E;
+  --bg-subtle:        #1A2428;
+  --bg-thead:         #182226;
+  --bg-hover:         #202C31;
+  --bg-row-selected:  #122A25;
+  --bg-row-critical:  #2B1514;
+  --bg-sidebar-act:   #10312A;
+  --bg-hero-ink:      #0E1C1A;
+  --bg-tooltip:       #233339;
+  --bg-rule-pill:     #233339;
+  --bg-backdrop:      rgba(4, 8, 9, 0.72);
+
+  --text-primary:     #F0F4F3;
+  --text-secondary:   #C6D2D6;
+  --text-muted:       #92A3A9;
+  --text-thead:       #99AAB0;
+  --text-sidebar-mut: #92A3A9;
+  --text-placeholder: #85969C;
+  --text-on-ink:      #F4F7F6;
+  --text-on-ink-mut:  #B3C7C2;
+  --text-rule-pill:   #D9E8E4;
+
+  --brand-solid:      #4CD6B2;
+  --brand-hover:      #6FE0C2;
+  --brand-text:       #4CD6B2;
+  --brand-link:       #72E3C5;
+  --brand-soft:       #10312A;
+  --brand-soft-hover: #17443A;
+  --brand-soft-text:  #72E3C5;
+  --brand-soft-h-txt: #8CECD2;
+  --brand-spark:      #5CE0BC;
+  --on-brand:         #071F19;
+
+  --border-default:   #273439;
+  --border-subtle:    #1E292D;
+  --border-strong:    #62747B;
+  --border-control:   #5A6D74;
+  --focus-ring:       #5AE0BC;
+
+  --positive-solid:   #4CD69C;
+  --positive-bg:      #0F2E22;
+  --positive-text:    #70E0AE;
+  --positive-border:  #2B7A58;
+
+  --warning-solid:    #E8A348;
+  --warning-bg:       #2E200B;
+  --warning-text:     #F3BD70;
+  --warning-border:   #8C6120;
+
+  --soon-bg:          #2A240E;
+  --soon-text:        #EAD076;
+  --soon-border:      #7E6D28;
+
+  --critical-solid:   #F06862;
+  --critical-bg:      #321514;
+  --critical-text:    #F6948F;
+  --critical-banner:  #F9ADA9;
+  --critical-border:  #993E3A;
+
+  --info-bg:          #122733;
+  --info-text:        #8DC4DF;
+  --info-border:      #33647D;
+
+  --neutral-bg:       #1E282C;
+  --neutral-text:     #BFCBD0;
+  --neutral-border:   #4A5C63;
+
+  --demo-bg:          #2C230B;
+  --demo-text:        #F1D27A;
+  --demo-border:      #8C6F22;
+
+  --cli-bg:           #070D0F;
+  --cli-text:         #E2F1EC;
+  --cli-comment:      #8EA8A0;
+  --cli-flag:         #66E0C0;
+  --cli-warn:         #F6C16C;
+
+  --chart-parcel:     #4CD6B2;
+  --chart-ltl:        #6BB0D4;
+  --chart-3pl:        #E8A348;
+  --chart-overcharge: #F06862;
+  --chart-disputed:   #C89062;
+  --chart-credited:   #4CD69C;
+  --chart-expected:   #8DA1AA;
+  --chart-waived:     #7A8C94;
+  --chart-track:      #1D282C;
+  --chart-grid:       #273439;
+  --chart-axis-text:  #92A3A9;
+
+  --shadow-xs:     0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm:     0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md:     0 6px 18px rgba(0, 0, 0, 0.45);
+  --shadow-drawer: -10px 0 32px rgba(0, 0, 0, 0.55);
+  --shadow-modal:  0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+/* --- Elevated Contrast Preference --- */
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --border-default: var(--border-control);
+    --border-subtle:  var(--border-default);
+  }
+}
+
+/* --- Reduced Motion Preference --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   Ocean Navy Theme — [data-theme="navy"] (Classic Finance)
+   ============================================================================ */
+[data-theme="navy"] {
+  color-scheme: light;
+
+  --bg-canvas:        #F3F6FA;
+  --bg-sidebar:       #E9EFF6;
+  --bg-surface:       #FFFFFF;
+  --bg-subtle:        #E8EEF5;
+  --bg-thead:         #EBF0F6;
+  --bg-hover:         #DFE7F1;
+  --bg-row-selected:  #DCE8F7;
+  --bg-row-critical:  #FDF2F1;
+  --bg-sidebar-act:   #D5E3F5;
+  --bg-hero-ink:      #10213A;
+  --bg-tooltip:       #10213A;
+  --bg-rule-pill:     #1A2E4C;
+  --bg-backdrop:      rgba(16, 33, 58, 0.48);
+
+  --text-primary:     #0F1A2B;
+  --text-secondary:   #2B3B52;
+  --text-muted:       #495A72;
+  --text-thead:       #43546C;
+  --text-sidebar-mut: #45566E;
+  --text-placeholder: #5B6C84;
+  --text-on-ink:      #F3F7FC;
+  --text-on-ink-mut:  #B5C8E0;
+  --text-rule-pill:   #E6EEF8;
+
+  --brand-solid:      #1B3B6F;
+  --brand-hover:      #132B52;
+  --brand-text:       #1B3B6F;
+  --brand-link:       #163360;
+  --brand-soft:       #E1EAF6;
+  --brand-soft-hover: #CEDDF0;
+  --brand-soft-text:  #142F59;
+  --brand-soft-h-txt: #0E2344;
+  --brand-spark:      #6FA8F5;
+  --on-brand:         #FFFFFF;
+
+  --focus-ring:       #1B3B6F;
+  --chart-parcel:     #1B3B6F;
+  --chart-ltl:        #2F6E9A;
+}
+
+/* ============================================================================
+   Warm Slate Theme — [data-theme="slate"] (Minimal Sand & Charcoal)
+   ============================================================================ */
+[data-theme="slate"] {
+  color-scheme: light;
+
+  --bg-canvas:        #F7F5F0;
+  --bg-sidebar:       #EFECE4;
+  --bg-surface:       #FFFFFF;
+  --bg-subtle:        #ECE8DF;
+  --bg-thead:         #EEEAE1;
+  --bg-hover:         #E5E0D5;
+  --bg-row-selected:  #E7E3D8;
+  --bg-row-critical:  #FDF2F1;
+  --bg-sidebar-act:   #DDD8CB;
+  --bg-hero-ink:      #1F2428;
+  --bg-tooltip:       #1F2428;
+  --bg-rule-pill:     #2D3338;
+  --bg-backdrop:      rgba(31, 36, 40, 0.48);
+
+  --text-primary:     #1C1F22;
+  --text-secondary:   #383E44;
+  --text-muted:       #565D64;
+  --text-thead:       #50565C;
+  --text-sidebar-mut: #52585E;
+  --text-placeholder: #676D73;
+  --text-on-ink:      #F7F5F0;
+  --text-on-ink-mut:  #C4BFB3;
+  --text-rule-pill:   #EDEAE2;
+
+  --brand-solid:      #334155;
+  --brand-hover:      #1E293B;
+  --brand-text:       #334155;
+  --brand-link:       #263241;
+  --brand-soft:       #E7E5DE;
+  --brand-soft-hover: #D8D5CB;
+  --brand-soft-text:  #1F2937;
+  --brand-soft-h-txt: #111827;
+  --brand-spark:      #C8A96B;
+  --on-brand:         #FFFFFF;
+
+  --focus-ring:       #334155;
+  --chart-parcel:     #334155;
+  --chart-ltl:        #5B6E82;
+}
