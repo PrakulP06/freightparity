@@ -8,15 +8,15 @@
 ## 1. Terms of Service (Draft Template)
 **Effective Date:** `[YYYY-MM-DD]` · **Operator:** `[Your Full Legal Name / Sole Proprietorship]`, `[Optional Tax / Business Registration ID, if applicable]`, `[Contact Email]`
 
-1. **Scope & As-Is Provision:** FreightParity is self-hosted / local-first software for auditing parcel, LTL, and 3PL invoices. **The software and all outputs are provided "AS-IS" and "AS AVAILABLE" without warranties of any kind, express or implied, and with NO uptime SLA.**
+1. **Scope & As-Is Provision:** FreightParity is a cloud-hosted SaaS for auditing parcel, LTL, and 3PL invoices. **The software and all outputs are provided "AS-IS" and "AS AVAILABLE" without warranties of any kind, express or implied, and with NO uptime SLA.**
 2. **Automated Estimates — Human Verification Required:** All audit findings, variance calculations, claim-window alerts, and exported dispute packets are **automated estimates only**. You must independently verify all figures against signed Bills of Lading (BOLs), carrier contracts, rate cards, and scale tickets before submitting any claim or dispute to a carrier or 3PL.
 3. **Not Professional Advice:** FreightParity does **not** provide legal, customs/tariff, tax, accounting, or CPA advice. Tax/VAT/GST lines are separated from freight charges solely as an arithmetic estimate based on your mapped CSV/EDI inputs.
 4. **Limitation of Liability:** To the maximum extent permitted by law, `[Your Legal Name]` shall not be liable for any indirect, incidental, consequential, or lost-profit damages, or for denied/expired carrier claims. **Total aggregate liability is strictly capped at the fees you paid for FreightParity in the 12 months preceding the claim (or $0 USD for Free Preview users).**
 5. **Acceptable Use:** You represent that you have authority to process the invoices, rate cards, and customer addresses you import.
 
-## 2. Privacy & Local-First Data Summary (Draft Template)
-- **Local-First Architecture:** FreightParity runs 100% locally using SQLite (`DB_PATH`). **Zero telemetry, zero analytics beacons, and zero automatic cloud uploads** of your invoices, rate cards, or SKU data.
-- **Data Controller:** When running locally or on your own server/container, **you** retain sole custody and control of all SQLite files and backups.
+## 2. Privacy & Cloud Data Summary (Draft Template)
+- **Org-Isolated Workspaces:** Each account's invoices, rate cards, and SKU data are strictly isolated by organization (`db.forOrg(orgId)`). **Zero third-party ad scripts or tracking pixels.**
+- **Data Control:** You can download a full backup, clear uploaded records, or delete your workspace anytime inside Settings.
 - **Billing & Payment Data:** Paid checkouts and tax collection are processed by our Merchant of Record (**Dodo Payments**). FreightParity stores only your license entitlement metadata (`tierId`, `email`, `maxWorkspaces`, `exp`, `lid`) and webhook verification records.
 
 ## 3. Refund & Cancellation Policy (Draft Template)

@@ -13,14 +13,14 @@
 
 ## 3. Approved Headlines & Subheads
 - **Hero Headline:** *Stop giving 35% of your freight refunds to contingency auditors.* `[Assumption]`
-- **Hero Subhead:** Audit parcel, LTL, and 3PL invoices locally against your own rate cards. Export ready-to-send dispute packets in minutes—zero cloud lock-in, zero contingency cut.
+- **Hero Subhead:** Upload parcel, LTL, and 3PL invoices in your browser, compare them to your agreed rates, and download ready-to-send claim packets—for one simple monthly plan.
 - **Trust Bar:** `Zero external npm dependencies` · `Org-isolated cloud workspaces` · `Multi-currency integer cents (USD, EUR, GBP, INR, CAD)` · `Tax lines excluded automatically`
 
 ## 4. Value Pillars (Copy Blocks)
 1. **14 Deterministic Audit Rules:** Catch exact/fuzzy duplicates (`DUP-001`, `DUP-002`), parcel rate/MBG/DIM variances (`PAR-RATE`, `PAR-MBG`, `PAR-DIM`), unapproved residential/liftgate/accessorial fees (`ACC-RESI`, `ACC-LIFT`, `ACC-AUTH`), 3PL pick/kit/storage/VAS overages (`3PL-PICK`, `3PL-KIT`, `3PL-STOR`, `3PL-VAS`), and LTL reweigh/class jumps (`LTL-REWT`, `LTL-CLSS`).
 2. **Beat Carrier Claim Windows (`WIN-ALERT`):** Track short 7–15 day `[Assumption]` parcel MBG and carrier dispute windows before credits expire.
 3. **Dirty Export Ready:** Built-in column mapper handles UTF-16LE carrier CSVs, BOMs, messy headers, and reusable vendor presets.
-4. **Local-First Privacy:** Runs on your laptop or private container with zero telemetry and zero third-party data uploads.
+4. **Org-Isolated Cloud Workspaces:** Zero setup required, encrypted in transit over HTTPS, optional 2FA & Google Sign-In, zero ad trackers, full data export & deletion anytime.
 
 ## 5. Mandatory Disclaimers & Claim Boundaries
 Always surface these exact guardrails in UI footers, dispute packet exports, and marketing pages:
