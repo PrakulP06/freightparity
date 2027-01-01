@@ -1,7 +1,7 @@
 {
   "name": "freightparity",
   "version": "1.0.0",
-  "description": "Local-first, zero-dependency 3PL, LTL, and small-parcel invoice audit engine, claim-window tracker, and dispute packet generator.",
+  "description": "Cloud-hosted, zero-dependency parcel, LTL freight, and 3PL invoice audit SaaS with claim-window tracking and dispute packet exports.",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"

@@ -3,7 +3,7 @@
  *
  * Step 1: Vendors setup (parcel, ltl, 3pl)
  * Step 2: Reference Masters (rate_cards, skus, addresses, wms_orders, storage_snapshots, ltl_bols)
- * Step 3: Invoices (CSV/TSV/JSON/EDI-210, including UTF-16LE BOM decoding)
+ * Step 3: Invoices (CSV/TSV/JSON/EDI-210, Excel .xlsx, and .zip archives)
  *
  * Features interactive manual Column-Mapping UI:
  *   POST /imports/inspect -> remap every header dropdown + save custom preset (POST /presets)
@@ -57,7 +57,9 @@ import {
  * @property {string} [createdAt]
  */
 
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const DEFAULT_MAX_TEXT_BYTES = 10 * 1024 * 1024;
+const DEFAULT_MAX_ARCHIVE_BYTES = 100 * 1024 * 1024;
+const STREAM_TEXT_THRESHOLD_BYTES = 5 * 1024 * 1024;
 const VENDOR_TYPES = ['parcel', 'ltl', '3pl'];
 const REF_DATASETS = [
   { id: 'rate_cards', label: 'Rate Cards' },
@@ -162,8 +164,14 @@ export function mount(container, ctx) {
   /** @type {ImportBatch[]} */
   let batches = [];
 
-  /** @type {{ filename: string, content: string, encoding: string, sizeBytes: number } | null} */
+  let maxTextBytes = DEFAULT_MAX_TEXT_BYTES;
+  let maxArchiveBytes = DEFAULT_MAX_ARCHIVE_BYTES;
+  let isUploading = false;
+
+  /** @type {{ filename: string, content?: string, encoding: string, sizeBytes: number, fromArchive?: boolean } | null} */
   let stagedFile = null;
+  /** @type {{ uploadId: string, filename: string, sizeBytes: number, kind: 'zip'|'xlsx'|'text', members: Array<{name:string,ext:string,compressedSize:number,uncompressedSize:number}>, skippedEntries: string[], sheets: Array<{name:string,index:number,state:string}>, warnings: string[], selectedMember: string, selectedSheet: string } | null} */
+  let stagedArchive = null;
   /** @type {InspectResult | null} */
   let inspectData = null;
   /** @type {Record<string, string>} */
@@ -199,7 +207,7 @@ export function mount(container, ctx) {
           el(
             'p',
             { class: 'view-subtitle' },
-            `${ws?.name || 'Workspace'} · CSV, TSV, JSON, and EDI-210 (UTF-8 / UTF-16LE BOM supported, max 10 MiB)`,
+            `${ws?.name || 'Workspace'} · CSV, TSV, JSON, EDI-210, Excel (.xlsx) & .zip archives (up to ${formatBytes(maxArchiveBytes)})`,
           ),
         ),
         el(
@@ -224,7 +232,7 @@ export function mount(container, ctx) {
     const steps = [
       { n: 1, title: '1. Vendors', desc: `${vendors.length} configured` },
       { n: 2, title: '2. Reference Masters', desc: 'Rates, SKUs, WMS, BOLs' },
-      { n: 3, title: '3. Invoices', desc: 'CSV / TSV / JSON / EDI-210' },
+      { n: 3, title: '3. Invoices', desc: 'CSV / Excel / ZIP / EDI-210' },
     ];
     stepperSlot.appendChild(
       el(
@@ -240,6 +248,7 @@ export function mount(container, ctx) {
               onclick: () => {
                 step = /** @type {1 | 2 | 3} */ (s.n);
                 stagedFile = null;
+                stagedArchive = null;
                 inspectData = null;
                 mapping = {};
                 if (step === 3) activeDataset = 'invoices';
@@ -297,19 +306,192 @@ export function mount(container, ctx) {
     );
   }
 
+  async function clearStagedArchive({ silent = false } = {}) {
+    const wsId = ctx.getWorkspaceId();
+    const prev = stagedArchive;
+    stagedArchive = null;
+    stagedFile = null;
+    inspectData = null;
+    mapping = {};
+    if (prev?.uploadId && wsId) {
+      await apiFetch(`/api/workspaces/${encodeURIComponent(wsId)}/imports/files/${encodeURIComponent(prev.uploadId)}`, {
+        method: 'DELETE',
+      }).catch(() => {});
+    }
+    if (!silent && !destroyed) renderStepBody();
+  }
+
   /**
-   * Handle file selection or drop, decode UTF-16LE/UTF-8 BOM, and call /imports/inspect.
+   * Convert server `columnMap` (`canonicalKey -> sourceHeader`) into UI dropdown state
+   * (`sourceHeader -> canonicalKey`).
+   * @param {string[]} headers
+   * @param {any} res
+   * @returns {Record<string, string>}
+   */
+  function buildHeaderToCanonicalMap(headers, res) {
+    /** @type {Record<string, string>} */
+    const out = {};
+    for (const h of headers) out[h] = '';
+    if (res?.columnMap && typeof res.columnMap === 'object') {
+      const headerSet = new Set(headers);
+      for (const [canonKey, srcHeader] of Object.entries(res.columnMap)) {
+        if (typeof srcHeader === 'string' && headerSet.has(srcHeader)) {
+          out[srcHeader] = canonKey;
+        }
+      }
+      return out;
+    }
+    const legacy = res?.suggestedMapping || res?.mapping || {};
+    for (const h of headers) {
+      if (typeof legacy[h] === 'string') out[h] = legacy[h];
+    }
+    return out;
+  }
+
+  /**
+   * Convert UI dropdown state (`sourceHeader -> canonicalKey`) back to API
+   * `columnMap` (`canonicalKey -> sourceHeader`).
+   * @param {Record<string, string>} headerMap
+   * @returns {Record<string, string>}
+   */
+  function buildCanonicalColumnMap(headerMap) {
+    /** @type {Record<string, string>} */
+    const out = {};
+    for (const [src, canonKey] of Object.entries(headerMap || {})) {
+      if (canonKey && src) out[canonKey] = src;
+    }
+    return out;
+  }
+
+  /**
+   * Inspect a selected member inside a staged `.zip` or worksheet inside a staged `.xlsx`.
+   * @param {string} datasetType
+   * @param {{ memberName?: string, sheetName?: string }} selection
+   */
+  async function inspectStagedSelection(datasetType, { memberName = '', sheetName = '' } = {}) {
+    const wsId = ctx.getWorkspaceId();
+    if (!wsId || !stagedArchive) return;
+    isUploading = true;
+    renderStepBody();
+    try {
+      const res = await apiFetch(`/api/workspaces/${encodeURIComponent(wsId)}/imports/inspect`, {
+        method: 'POST',
+        body: {
+          uploadId: stagedArchive.uploadId,
+          memberName: memberName || undefined,
+          sheetName: sheetName || undefined,
+          datasetType,
+          vendorId: selectedVendorId || undefined,
+          presetId: selectedPresetId || undefined,
+        },
+      });
+      if (destroyed) return;
+      stagedArchive.selectedMember = memberName || res?.memberName || '';
+      stagedArchive.selectedSheet = sheetName || res?.sheetName || '';
+      const label = stagedArchive.selectedMember
+        ? `${stagedArchive.filename} → ${stagedArchive.selectedMember}`
+        : (stagedArchive.selectedSheet ? `${stagedArchive.filename} → ${stagedArchive.selectedSheet}` : stagedArchive.filename);
+      const memberMeta = stagedArchive.members.find((m) => m.name === stagedArchive.selectedMember);
+      stagedFile = {
+        filename: label,
+        encoding: res?.encoding || 'utf-8',
+        sizeBytes: memberMeta ? memberMeta.uncompressedSize : stagedArchive.sizeBytes,
+        fromArchive: true,
+      };
+      inspectData = res;
+      const headers = Array.isArray(res?.headers) ? res.headers : [];
+      mapping = buildHeaderToCanonicalMap(headers, res);
+      ctx.toast(`Inspected ${label} (${headers.length} columns).`, 'success');
+    } catch (err) {
+      ctx.toast(err instanceof Error ? err.message : 'Failed to inspect selected file or sheet.', 'error');
+    } finally {
+      isUploading = false;
+      if (!destroyed) renderStepBody();
+    }
+  }
+
+  /**
+   * Handle file selection or drop. Streams `.zip`, `.xlsx`, and large files to disk via
+   * POST /imports/files (zero browser base64/JSON bloat). Small text files use fast inline inspect.
    * @param {File} file
    * @param {string} datasetType
    */
   async function handleFile(file, datasetType) {
     const wsId = ctx.getWorkspaceId();
-    if (!wsId || !file) return;
-    if (file.size > MAX_UPLOAD_BYTES) {
-      ctx.toast(`File exceeds 10 MiB hard cap (${formatBytes(file.size)}).`, 'error');
+    if (!wsId || !file || isUploading) return;
+
+    const lowerName = String(file.name || '').toLowerCase();
+    const isXls = lowerName.endsWith('.xls');
+    if (isXls) {
+      ctx.toast('Legacy Excel (.xls) files aren\'t supported. Save as .xlsx or .csv and re-upload.', 'error');
+      return;
+    }
+    const isZip = lowerName.endsWith('.zip');
+    const isXlsx = lowerName.endsWith('.xlsx');
+    const shouldStream = isZip || isXlsx || file.size > STREAM_TEXT_THRESHOLD_BYTES;
+
+    if (shouldStream) {
+      if (file.size > maxArchiveBytes) {
+        ctx.toast(`File exceeds ${formatBytes(maxArchiveBytes)} upload limit (${formatBytes(file.size)}).`, 'error');
+        return;
+      }
+      await clearStagedArchive({ silent: true });
+      isUploading = true;
+      renderStepBody();
+      try {
+        const uploaded = await apiFetch(`/api/workspaces/${encodeURIComponent(wsId)}/imports/files`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'X-Filename': encodeURIComponent(file.name || 'upload'),
+          },
+          body: file,
+        });
+        if (destroyed) return;
+        stagedArchive = {
+          uploadId: uploaded.uploadId,
+          filename: uploaded.filename || file.name,
+          sizeBytes: uploaded.sizeBytes ?? file.size,
+          kind: uploaded.kind,
+          members: Array.isArray(uploaded.members) ? uploaded.members : [],
+          skippedEntries: Array.isArray(uploaded.skippedEntries) ? uploaded.skippedEntries : [],
+          sheets: Array.isArray(uploaded.sheets) ? uploaded.sheets : [],
+          warnings: Array.isArray(uploaded.warnings) ? uploaded.warnings : [],
+          selectedMember: '',
+          selectedSheet: '',
+        };
+        isUploading = false;
+
+        if (stagedArchive.kind === 'xlsx' && stagedArchive.sheets.length > 0) {
+          ctx.toast(`Loaded Excel workbook "${stagedArchive.filename}" (${stagedArchive.sheets.length} sheet(s)).`, 'success');
+          await inspectStagedSelection(datasetType, { sheetName: stagedArchive.sheets[0].name });
+          return;
+        }
+        if (stagedArchive.kind === 'zip' && stagedArchive.members.length === 1) {
+          ctx.toast(`Opened ZIP "${stagedArchive.filename}" — inspecting ${stagedArchive.members[0].name}.`, 'success');
+          await inspectStagedSelection(datasetType, { memberName: stagedArchive.members[0].name });
+          return;
+        }
+        if (stagedArchive.kind === 'text') {
+          await inspectStagedSelection(datasetType);
+          return;
+        }
+        ctx.toast(`Opened ZIP "${stagedArchive.filename}" — pick a file below to inspect.`, 'success');
+        renderStepBody();
+      } catch (err) {
+        isUploading = false;
+        ctx.toast(err instanceof Error ? err.message : 'Failed to upload file.', 'error');
+        if (!destroyed) renderStepBody();
+      }
       return;
     }
 
+    if (file.size > maxTextBytes) {
+      ctx.toast(`File exceeds ${formatBytes(maxTextBytes)} limit (${formatBytes(file.size)}).`, 'error');
+      return;
+    }
+
+    await clearStagedArchive({ silent: true });
     try {
       const buf = await file.arrayBuffer();
       const { text, encoding } = decodeUploadBuffer(buf);
@@ -337,16 +519,143 @@ export function mount(container, ctx) {
       if (destroyed) return;
       inspectData = res;
       const headers = Array.isArray(res?.headers) ? res.headers : [];
-      const suggested = res?.suggestedMapping || res?.mapping || {};
-      mapping = {};
-      for (const h of headers) {
-        mapping[h] = suggested[h] || '';
-      }
+      mapping = buildHeaderToCanonicalMap(headers, res);
       ctx.toast(`Inspected ${file.name} (${encoding}, ${headers.length} columns).`, 'success');
       renderStepBody();
     } catch (err) {
       ctx.toast(err instanceof Error ? err.message : 'Failed to inspect uploaded file.', 'error');
     }
+  }
+
+  /**
+   * Render file picker for `.zip` archives or sheet picker for `.xlsx` workbooks.
+   * @param {string} datasetType
+   * @returns {HTMLElement | null}
+   */
+  function renderArchivePicker(datasetType) {
+    if (!stagedArchive || (stagedArchive.kind !== 'zip' && stagedArchive.kind !== 'xlsx')) return null;
+
+    const clearBtn = el(
+      'button',
+      {
+        type: 'button',
+        class: 'btn btn--ghost btn--sm',
+        disabled: isUploading ? 'disabled' : null,
+        onclick: () => void clearStagedArchive(),
+      },
+      'Clear File',
+    );
+
+    const warningsEl = stagedArchive.warnings.length > 0
+      ? el(
+          'ul',
+          { class: 'warning-list', role: 'status' },
+          ...stagedArchive.warnings.map((w) => el('li', {}, String(w))),
+        )
+      : null;
+
+    if (stagedArchive.kind === 'xlsx') {
+      return el(
+        'div',
+        { class: 'card' },
+        el(
+          'div',
+          { class: 'card-header' },
+          el('h3', { class: 'card-title' }, `Excel Sheets — ${stagedArchive.filename}`),
+          el(
+            'div',
+            { class: 'badge-row' },
+            el('span', { class: 'badge badge--neutral mono' }, formatBytes(stagedArchive.sizeBytes)),
+            el('span', { class: 'badge badge--accent' }, `${stagedArchive.sheets.length} sheet(s)`),
+            clearBtn,
+          ),
+        ),
+        warningsEl,
+        el(
+          'div',
+          { class: 'dataset-chips', role: 'tablist', 'aria-label': 'Excel worksheets' },
+          ...stagedArchive.sheets.map((s) =>
+            el(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                disabled: isUploading ? 'disabled' : null,
+                class: `chip-btn ${stagedArchive.selectedSheet === s.name ? 'is-active' : ''}`,
+                'aria-selected': String(stagedArchive.selectedSheet === s.name),
+                onclick: () => void inspectStagedSelection(datasetType, { sheetName: s.name }),
+              },
+              s.state === 'hidden' ? `${s.name} (hidden)` : s.name,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return el(
+      'div',
+      { class: 'card' },
+      el(
+        'div',
+        { class: 'card-header' },
+        el('h3', { class: 'card-title' }, `Files Inside ZIP — ${stagedArchive.filename}`),
+        el(
+          'div',
+          { class: 'badge-row' },
+          el('span', { class: 'badge badge--neutral mono' }, formatBytes(stagedArchive.sizeBytes)),
+          el('span', { class: 'badge badge--accent' }, `${stagedArchive.members.length} file(s)`),
+          clearBtn,
+        ),
+      ),
+      warningsEl,
+      el('p', { class: 'text-muted' }, 'Choose which CSV, TSV, JSON, or EDI-210 file inside this archive to inspect and import.'),
+      el(
+        'div',
+        { class: 'table-wrap' },
+        el(
+          'table',
+          { class: 'data-table data-table--compact' },
+          el(
+            'thead',
+            {},
+            el(
+              'tr',
+              {},
+              el('th', { scope: 'col' }, 'File inside ZIP'),
+              el('th', { scope: 'col', class: 'num' }, 'Uncompressed'),
+              el('th', { scope: 'col', class: 'num' }, 'Action'),
+            ),
+          ),
+          el(
+            'tbody',
+            {},
+            ...stagedArchive.members.map((m) => {
+              const isSelected = stagedArchive.selectedMember === m.name;
+              return el(
+                'tr',
+                {},
+                el('td', { class: 'mono font-medium' }, m.name),
+                el('td', { class: 'num tabular mono' }, formatBytes(m.uncompressedSize)),
+                el(
+                  'td',
+                  { class: 'num' },
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      disabled: isUploading ? 'disabled' : null,
+                      class: `btn btn--sm ${isSelected ? 'btn--primary' : 'btn--secondary'}`,
+                      onclick: () => void inspectStagedSelection(datasetType, { memberName: m.name }),
+                    },
+                    isSelected ? 'Selected' : 'Inspect',
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+      ),
+    );
   }
 
   /**
@@ -357,7 +666,10 @@ export function mount(container, ctx) {
   function renderColumnMapper(datasetType) {
     if (!stagedFile || !inspectData) return el('div', {});
     const headers = Array.isArray(inspectData.headers) ? inspectData.headers : [];
-    const targetOptions = TARGET_FIELDS[datasetType] || TARGET_FIELDS.invoices;
+    const targetOptions = Array.isArray(inspectData.canonicalFields) && inspectData.canonicalFields.length > 0
+      ? inspectData.canonicalFields
+      : (TARGET_FIELDS[datasetType] || TARGET_FIELDS.invoices).map((k) => ({ key: k, label: k, required: false }));
+    const rowTotal = inspectData.totalRows ?? inspectData.rowCount;
     const warnings = Array.isArray(inspectData.warnings) ? inspectData.warnings : [];
     const presetNameInput = el('input', {
       type: 'text',
@@ -376,28 +688,50 @@ export function mount(container, ctx) {
           if (!wsId || !stagedFile) return;
           commitBtn.disabled = true;
           try {
-            const cleanMapping = {};
-            for (const [src, dst] of Object.entries(mapping)) {
-              if (dst) cleanMapping[src] = dst;
-            }
+            const columnMap = buildCanonicalColumnMap(mapping);
+            const commitPayload = stagedArchive
+              ? {
+                  uploadId: stagedArchive.uploadId,
+                  memberName: stagedArchive.selectedMember || undefined,
+                  sheetName: stagedArchive.selectedSheet || undefined,
+                  datasetType,
+                  vendorId: selectedVendorId || undefined,
+                  presetId: selectedPresetId || undefined,
+                  columnMap,
+                  delimiter: inspectData?.delimiter || undefined,
+                }
+              : {
+                  filename: stagedFile.filename,
+                  content: stagedFile.content,
+                  encoding: stagedFile.encoding,
+                  datasetType,
+                  vendorId: selectedVendorId || undefined,
+                  presetId: selectedPresetId || undefined,
+                  columnMap,
+                  delimiter: inspectData?.delimiter || undefined,
+                };
             const res = await apiFetch(`/api/workspaces/${encodeURIComponent(wsId)}/imports`, {
               method: 'POST',
-              body: {
-                filename: stagedFile.filename,
-                content: stagedFile.content,
-                encoding: stagedFile.encoding,
-                datasetType,
-                vendorId: selectedVendorId || undefined,
-                presetId: selectedPresetId || undefined,
-                mapping: cleanMapping,
-                delimiter: inspectData?.delimiter || undefined,
-              },
+              body: commitPayload,
             });
-            const imported = res?.rowsImported ?? res?.rowCount ?? res?.imported ?? 0;
-            ctx.toast(`Imported ${imported} row(s) from ${stagedFile.filename}.`, 'success');
+            const imported = res?.insertedRows ?? res?.rowsImported ?? res?.rowCount ?? res?.imported ?? 0;
+            const labelName = stagedFile.filename;
+            const hasMoreInArchive = stagedArchive && (
+              (stagedArchive.kind === 'zip' && stagedArchive.members.length > 1) ||
+              (stagedArchive.kind === 'xlsx' && stagedArchive.sheets.length > 1)
+            );
+            ctx.toast(
+              hasMoreInArchive
+                ? `Imported ${imported} row(s) from ${labelName}. Pick another file/sheet or click Clear File.`
+                : `Imported ${imported} row(s) from ${labelName}.`,
+              'success',
+            );
             stagedFile = null;
             inspectData = null;
             mapping = {};
+            if (!hasMoreInArchive && stagedArchive) {
+              await clearStagedArchive({ silent: true });
+            }
             await loadHistory();
             renderStepBody();
           } catch (err) {
@@ -422,10 +756,7 @@ export function mount(container, ctx) {
             ctx.toast('Enter a name for the custom mapping preset.', 'warning');
             return;
           }
-          const cleanMapping = {};
-          for (const [src, dst] of Object.entries(mapping)) {
-            if (dst) cleanMapping[src] = dst;
-          }
+          const columnMap = buildCanonicalColumnMap(mapping);
           try {
             await apiFetch(`/api/workspaces/${encodeURIComponent(wsId)}/presets`, {
               method: 'POST',
@@ -433,7 +764,7 @@ export function mount(container, ctx) {
                 name,
                 datasetType,
                 vendorId: selectedVendorId || null,
-                mapping: cleanMapping,
+                columnMap,
                 delimiter: inspectData?.delimiter || null,
               },
             });
@@ -462,8 +793,8 @@ export function mount(container, ctx) {
           { class: 'badge-row' },
           el('span', { class: 'badge badge--neutral mono' }, stagedFile.encoding),
           inspectData.format ? el('span', { class: 'badge badge--accent mono' }, inspectData.format) : null,
-          inspectData.rowCount != null
-            ? el('span', { class: 'badge badge--neutral tabular mono' }, `${inspectData.rowCount} rows`)
+          rowTotal != null
+            ? el('span', { class: 'badge badge--neutral tabular mono' }, `${rowTotal} rows`)
             : null,
         ),
       ),
@@ -512,7 +843,11 @@ export function mount(container, ctx) {
                     },
                     el('option', { value: '' }, '— Ignore column —'),
                     ...targetOptions.map((field) =>
-                      el('option', { value: field, selected: mapping[header] === field ? 'selected' : null }, field),
+                      el(
+                        'option',
+                        { value: field.key, selected: mapping[header] === field.key ? 'selected' : null },
+                        field.required ? `${field.label} *` : field.label,
+                      ),
                     ),
                   );
                   return el(
@@ -568,10 +903,14 @@ export function mount(container, ctx) {
               type: 'button',
               class: 'btn btn--ghost',
               onclick: () => {
-                stagedFile = null;
-                inspectData = null;
-                mapping = {};
-                renderStepBody();
+                if (stagedArchive && (stagedArchive.kind === 'zip' || stagedArchive.kind === 'xlsx')) {
+                  stagedFile = null;
+                  inspectData = null;
+                  mapping = {};
+                  renderStepBody();
+                } else {
+                  void clearStagedArchive();
+                }
               },
             },
             'Cancel',
@@ -594,7 +933,7 @@ export function mount(container, ctx) {
       type: 'file',
       class: 'sr-only',
       id: `upload-${datasetType}`,
-      accept: '.csv,.tsv,.txt,.json,.edi,.210,.x12',
+      accept: '.csv,.tsv,.txt,.json,.edi,.210,.x12,.zip,.xlsx',
       onchange: (e) => {
         const file = e.target.files?.[0];
         if (file) void handleFile(file, datasetType);
@@ -628,7 +967,7 @@ export function mount(container, ctx) {
           if (file) void handleFile(file, datasetType);
         },
       },
-      el('div', { class: 'dropzone-title' }, `Drop ${title} file here or click to browse`),
+      el('div', { class: 'dropzone-title' }, isUploading ? 'Uploading & inspecting file…' : `Drop ${title} file here or click to browse`),
       el('div', { class: 'dropzone-hint' }, acceptHint),
       stagedFile
         ? el(
@@ -636,7 +975,13 @@ export function mount(container, ctx) {
             { class: 'badge badge--accent mono' },
             `Staged: ${stagedFile.filename} (${formatBytes(stagedFile.sizeBytes)}, ${stagedFile.encoding})`,
           )
-        : null,
+        : (stagedArchive && (stagedArchive.kind === 'zip' || stagedArchive.kind === 'xlsx')
+            ? el(
+                'div',
+                { class: 'badge badge--accent mono' },
+                `Archive loaded: ${stagedArchive.filename} (${formatBytes(stagedArchive.sizeBytes)})`,
+              )
+            : null),
       fileInput,
     );
 
@@ -680,7 +1025,11 @@ export function mount(container, ctx) {
               onchange: (e) => {
                 selectedPresetId = e.target.value;
                 const found = matchingPresets.find((p) => p.id === selectedPresetId);
-                if (found?.mapping && typeof found.mapping === 'object') {
+                if (found?.columnMap && typeof found.columnMap === 'object' && inspectData) {
+                  const headers = Array.isArray(inspectData.headers) ? inspectData.headers : [];
+                  mapping = buildHeaderToCanonicalMap(headers, { columnMap: found.columnMap });
+                  renderStepBody();
+                } else if (found?.mapping && typeof found.mapping === 'object') {
                   mapping = { ...mapping, ...found.mapping };
                   if (inspectData) renderStepBody();
                 }
@@ -848,6 +1197,7 @@ export function mount(container, ctx) {
                 step = 3;
                 activeDataset = 'invoices';
                 stagedFile = null;
+                stagedArchive = null;
                 inspectData = null;
                 mapping = {};
                 renderStepper();
@@ -863,9 +1213,11 @@ export function mount(container, ctx) {
         renderDropzoneCard(
           activeDataset,
           `Step 2 — Upload ${label}`,
-          'Accepts CSV, TSV, or JSON (UTF-8 / UTF-16LE BOM). Max 10 MiB.',
+          `Accepts CSV, TSV, JSON, Excel (.xlsx), or .zip archive. Max ${formatBytes(maxArchiveBytes)} (.zip/.xlsx).`,
         ),
       );
+      const picker2 = renderArchivePicker(activeDataset);
+      if (picker2) bodySlot.appendChild(picker2);
       if (inspectData) bodySlot.appendChild(renderColumnMapper(activeDataset));
       return;
     }
@@ -875,9 +1227,11 @@ export function mount(container, ctx) {
       renderDropzoneCard(
         'invoices',
         'Step 3 — Upload Carrier / 3PL Invoices',
-        'Accepts CSV, TSV, JSON, or EDI-210 (UTF-8 / UTF-16LE BOM supported). Max 10 MiB.',
+        `Accepts CSV, TSV, JSON, EDI-210, Excel (.xlsx), or .zip archive. Max ${formatBytes(maxArchiveBytes)} (.zip/.xlsx).`,
       ),
     );
+    const picker3 = renderArchivePicker('invoices');
+    if (picker3) bodySlot.appendChild(picker3);
     if (inspectData) bodySlot.appendChild(renderColumnMapper('invoices'));
   }
 
@@ -1011,7 +1365,18 @@ export function mount(container, ctx) {
     if (!destroyed) renderHistory();
   }
 
+  async function loadMetaLimits() {
+    const meta = await apiFetch('/api/meta').catch(() => null);
+    if (meta && Number.isFinite(Number(meta.maxUploadBytes)) && Number(meta.maxUploadBytes) > 0) {
+      maxTextBytes = Number(meta.maxUploadBytes);
+    }
+    if (meta && Number.isFinite(Number(meta.maxArchiveBytes)) && Number(meta.maxArchiveBytes) > 0) {
+      maxArchiveBytes = Number(meta.maxArchiveBytes);
+    }
+  }
+
   async function loadAll() {
+    await loadMetaLimits();
     renderHeader();
     await Promise.all([loadVendors(), loadPresets(), loadHistory()]);
     if (destroyed) return;

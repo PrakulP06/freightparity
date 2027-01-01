@@ -1,11 +1,17 @@
 /**
  * FreightParity — Authoritative Configuration, Catalogs, Pricing & Error Definitions
  *
- * Pure ESM, zero external dependencies. Matches docs/ARCHITECTURE.md §4 and §8.2.
+ * Pure ESM, zero external dependencies.
  */
 
 import path from 'node:path';
-import { MAX_UPLOAD_BYTES_DEFAULT, SUPPORTED_CURRENCIES } from './contracts.js';
+import {
+  MAX_ARCHIVE_ENTRY_BYTES_DEFAULT,
+  MAX_ARCHIVE_TOTAL_BYTES_DEFAULT,
+  MAX_ARCHIVE_UPLOAD_BYTES_DEFAULT,
+  MAX_UPLOAD_BYTES_DEFAULT,
+  SUPPORTED_CURRENCIES,
+} from './contracts.js';
 
 export { SUPPORTED_CURRENCIES };
 
@@ -47,7 +53,7 @@ function deepFreeze(obj) {
 }
 
 /**
- * Canonical REST API & engine error codes (docs/ARCHITECTURE.md §8.2 & §7.2).
+ * Canonical REST API & engine error codes.
  */
 export const ERROR_CODES = deepFreeze({
   VALIDATION_ERROR: { status: 400, message: 'Invalid request parameters or payload.' },
@@ -653,6 +659,9 @@ export function loadConfig(env = process.env) {
   const sessionTtlHours = parseIntEnv(source.SESSION_TTL_HOURS, 168, 1, 8760);
   const demoSessionTtlHours = parseIntEnv(source.DEMO_SESSION_TTL_HOURS, 24, 1, 720);
   const maxUploadBytes = parseIntEnv(source.MAX_UPLOAD_BYTES, MAX_UPLOAD_BYTES_DEFAULT, 1024, 250 * 1024 * 1024);
+  const maxArchiveBytes = parseIntEnv(source.MAX_ARCHIVE_BYTES, MAX_ARCHIVE_UPLOAD_BYTES_DEFAULT, 1024 * 1024, 250 * 1024 * 1024);
+  const maxArchiveEntryBytes = parseIntEnv(source.MAX_ARCHIVE_ENTRY_BYTES, MAX_ARCHIVE_ENTRY_BYTES_DEFAULT, 1024 * 1024, 250 * 1024 * 1024);
+  const maxArchiveTotalBytes = parseIntEnv(source.MAX_ARCHIVE_TOTAL_BYTES, MAX_ARCHIVE_TOTAL_BYTES_DEFAULT, 1024 * 1024, 500 * 1024 * 1024);
   const auditDefaultToleranceCents = parseIntEnv(source.AUDIT_DEFAULT_TOLERANCE_CENTS, 5, 0, 1000000);
   const criticalWindowDays = parseIntEnv(source.CRITICAL_WINDOW_DAYS, 3, 0, 365);
 
@@ -680,6 +689,21 @@ export function loadConfig(env = process.env) {
   const dodoCheckoutUrl = String(source.DODO_CHECKOUT_URL || '').trim();
   const dodoWebhookSecret = String(source.DODO_WEBHOOK_SECRET || '').trim();
   const dodoApiKey = String(source.DODO_API_KEY || '').trim();
+  const rawDodoApiBase = String(source.DODO_API_BASE || '').trim().replace(/\/+$/, '');
+  let dodoApiBase = 'https://live.dodopayments.com';
+  if (rawDodoApiBase) {
+    try {
+      const parsedBase = new URL(rawDodoApiBase);
+      const isHttps = parsedBase.protocol === 'https:';
+      const isLocalDevHttp = parsedBase.protocol === 'http:' && nodeEnv !== 'production' &&
+        (parsedBase.hostname === '127.0.0.1' || parsedBase.hostname === 'localhost');
+      if (isHttps || isLocalDevHttp) {
+        dodoApiBase = parsedBase.origin + parsedBase.pathname.replace(/\/+$/, '');
+      }
+    } catch {
+      // Ignore invalid URL and retain safe default live endpoint
+    }
+  }
   const dodoProductIds = parseStringMapJson(source.DODO_PRODUCT_IDS_JSON);
 
   const notifyWebhookUrl = String(source.NOTIFY_WEBHOOK_URL || '').trim();
@@ -709,6 +733,9 @@ export function loadConfig(env = process.env) {
     sessionTtlHours,
     demoSessionTtlHours,
     maxUploadBytes,
+    maxArchiveBytes,
+    maxArchiveEntryBytes,
+    maxArchiveTotalBytes,
     auditDefaultToleranceCents,
     criticalWindowDays,
     logLevel,
@@ -725,6 +752,7 @@ export function loadConfig(env = process.env) {
     dodoCheckoutUrl,
     dodoWebhookSecret,
     dodoApiKey,
+    dodoApiBase,
     dodoProductIds,
     notifyWebhookUrl,
     resendApiKey,

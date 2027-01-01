@@ -621,6 +621,7 @@ const CANONICAL_FIELDS_BY_DATASET = deepFreeze({
     { key: 'incentiveAmount', label: 'Incentive / Discount Amount', required: false, aliases: ['incentive_amount', 'incentive amount', 'discount amount', 'rebate amount'] },
     { key: 'billedAmount', label: 'Billed Amount', required: true, aliases: ['billed_amount', 'net amount', 'net charge amount', 'total amount', 'extended amount', 'charge amount', 'amount', 'total charge', 'total'] },
     { key: 'billedCents', label: 'Billed Cents (Integer)', required: false, aliases: ['billed_cents'] },
+    { key: 'currency', label: 'Currency (ISO)', required: false, aliases: ['currency', 'currency_code', 'currency code', 'curr', 'ccy'] },
   ],
   rate_cards: [
     { key: 'vendorCode', label: 'Vendor Code', required: false, aliases: ['vendor_code', 'vendor', 'carrier code', 'carrier'] },

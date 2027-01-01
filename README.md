@@ -25,7 +25,7 @@ FreightParity is a cloud-hosted invoice audit app for parcel, LTL freight, and 3
 Payments are processed securely via **Dodo Payments** (supports **UPI & UPI AutoPay** in India, cards worldwide, and automatic VAT/GST/sales tax receipts).
 
 ## Supported Formats & Export Options
-- **Import:** `CSV`, `TSV`, `JSON`, and `X12 EDI-210` (handles UTF-16LE Excel exports, BOMs, EU comma decimals, multi-currency `USD`/`EUR`/`GBP`/`INR`/`CAD`, and separates `TAX`/`VAT`/`GST` lines automatically).
+- **Import:** `CSV`, `TSV`, `JSON`, `X12 EDI-210`, Excel `.xlsx` workbooks (with sheet picker), and `.zip` archives (with file picker, up to 100 MiB). Handles UTF-16LE Excel exports, BOMs, EU comma decimals, multi-currency `USD`/`EUR`/`GBP`/`INR`/`CAD`, and separates `TAX`/`VAT`/`GST` lines automatically.
 - **Export:** Dispute packets & executive reports in `CSV`, `Markdown`, `HTML`, and `JSON`.
 
 ## Privacy & Security
@@ -37,5 +37,5 @@ Payments are processed securely via **Dodo Payments** (supports **UPI & UPI Auto
 ## Scope & Disclaimers
 - Automated audit estimates only — verify all figures against signed BOLs, contracts, and scale tickets before filing carrier or 3PL claims.
 - Provided "as-is" without warranty or uptime SLA. Not legal, tariff, tax, or CPA advice.
-- Excel `.xlsx` workbooks should be saved as CSV before upload; scanned PDFs and OCR are not supported yet.
+- Legacy `.xls` binary spreadsheets should be saved as `.xlsx` or CSV before upload; scanned PDFs and OCR are not supported yet.
 - FreightParity does not scrape carrier portals or file claims automatically.

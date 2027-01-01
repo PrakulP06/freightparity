@@ -39,6 +39,8 @@ import {
   WINDOW_BUCKETS,
   BILLING_PROVIDERS,
   MAX_UPLOAD_BYTES_DEFAULT,
+  MAX_ARCHIVE_UPLOAD_BYTES_DEFAULT,
+  SUPPORTED_UPLOAD_EXTENSIONS,
 } from './contracts.js';
 import {
   openDatabase,
@@ -91,6 +93,7 @@ import {
 } from './billing.js';
 import {
   inspectUpload,
+  decodeTextBuffer,
   listPresets,
   createCustomPreset,
   updateCustomPreset,
@@ -106,6 +109,12 @@ import {
   runAuditEngine,
   runPreviewAnalysis,
 } from './engine/rules.js';
+import {
+  sanitizeUploadFilename,
+  inspectUploadedFile,
+  extractZipEntryBuffer,
+  readXlsxSheetAsCsv,
+} from './engine/archive.js';
 import {
   queryFindings,
   getFindingDetail,
@@ -415,6 +424,87 @@ function readRawBody(req, maxBytes) {
     req.on('error', (err) => {
       fail(err);
     });
+  });
+}
+
+/**
+ * Stream an incoming raw HTTP request body directly to a temp file on disk
+ * while enforcing `maxBytes` hard limit -> 413 PAYLOAD_TOO_LARGE (zero full-file RAM buffering).
+ * @param {http.IncomingMessage} req
+ * @param {string} destPath
+ * @param {number} maxBytes
+ * @returns {Promise<number>} bytes written
+ */
+function streamRequestToFile(req, destPath, maxBytes) {
+  return new Promise((resolve, reject) => {
+    const contentEncoding = String(req.headers['content-encoding'] || '').trim().toLowerCase();
+    if (contentEncoding && contentEncoding !== 'identity') {
+      req.resume();
+      return reject(new AppError('VALIDATION_ERROR', 415, `Unsupported Content-Encoding "${contentEncoding}". Upload raw uncompressed files.`));
+    }
+    const limit = Math.max(1024, Number(maxBytes) || MAX_ARCHIVE_UPLOAD_BYTES_DEFAULT);
+    const clHeader = req.headers['content-length'];
+    if (clHeader !== undefined) {
+      const declared = Number(clHeader);
+      if (Number.isFinite(declared) && declared > limit) {
+        req.resume();
+        return reject(new AppError('PAYLOAD_TOO_LARGE', 413, `File exceeds ${Math.round(limit / (1024 * 1024))} MiB upload limit.`, { maxBytes: limit }));
+      }
+    }
+
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
+    const ws = fs.createWriteStream(destPath, { mode: 0o600 });
+    let total = 0;
+    let settled = false;
+
+    const cleanupPartial = () => {
+      try {
+        if (fs.existsSync(destPath)) fs.unlinkSync(destPath);
+      } catch {
+        // Ignore unlink errors
+      }
+    };
+
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      try { ws.destroy(); } catch { /* ignore */ }
+      cleanupPartial();
+      reject(err);
+    };
+
+    req.on('data', (chunk) => {
+      if (settled) return;
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      total += buf.length;
+      if (total > limit) {
+        req.destroy();
+        return fail(new AppError('PAYLOAD_TOO_LARGE', 413, `File exceeds ${Math.round(limit / (1024 * 1024))} MiB upload limit.`, { maxBytes: limit }));
+      }
+      if (!ws.write(buf)) {
+        req.pause();
+        ws.once('drain', () => {
+          if (!settled) req.resume();
+        });
+      }
+    });
+
+    req.on('end', () => {
+      if (settled) return;
+      ws.end(() => {
+        if (settled) return;
+        if (total === 0) {
+          cleanupPartial();
+          settled = true;
+          return reject(new AppError('VALIDATION_ERROR', 400, 'Uploaded file is empty.'));
+        }
+        settled = true;
+        resolve(total);
+      });
+    });
+
+    req.on('error', fail);
+    ws.on('error', fail);
   });
 }
 
@@ -943,6 +1033,9 @@ export function createAppServer(opts = {}) {
       defaultVendorPolicies: DEFAULT_VENDOR_POLICIES,
       billingProviders: BILLING_PROVIDERS,
       maxUploadBytes: config.maxUploadBytes,
+      maxArchiveBytes: config.maxArchiveBytes,
+      maxArchiveEntryBytes: config.maxArchiveEntryBytes,
+      supportedUploadExtensions: SUPPORTED_UPLOAD_EXTENSIONS,
       disclaimers: DISCLAIMERS,
       billing: {
         dodoConfigured: Boolean(config.dodoCheckoutUrl || config.dodoApiKey),
@@ -2052,19 +2145,241 @@ export function createAppServer(opts = {}) {
     sendJson(res, 200, { ltlBols: rows });
   });
 
-  // ---- Imports ----
+  // ---- Imports & Streamed Archive / Excel Staging ----
+
+  const uploadsRoot = path.resolve(config.dataDir, 'uploads');
+  const STAGED_UPLOAD_TTL_MS = 30 * 60 * 1000;
+  const MAX_STAGED_UPLOADS = 200;
+  /** @type {Map<string, any>} */
+  const stagedUploads = new Map();
+
+  function safeUnlink(filePath) {
+    try {
+      if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    } catch {
+      // Ignore cleanup errors
+    }
+  }
+
+  function removeStagedUpload(uploadId) {
+    const entry = stagedUploads.get(uploadId);
+    if (!entry) return false;
+    stagedUploads.delete(uploadId);
+    safeUnlink(entry.filePath);
+    return true;
+  }
+
+  function pruneStagedUploads() {
+    const now = Date.now();
+    for (const [id, entry] of stagedUploads.entries()) {
+      if (entry.expiresAtMs <= now || !fs.existsSync(entry.filePath)) {
+        stagedUploads.delete(id);
+        safeUnlink(entry.filePath);
+      }
+    }
+    try {
+      if (fs.existsSync(uploadsRoot)) {
+        for (const wsDir of fs.readdirSync(uploadsRoot)) {
+          const fullWsDir = path.join(uploadsRoot, wsDir);
+          if (!fs.statSync(fullWsDir).isDirectory()) continue;
+          for (const fname of fs.readdirSync(fullWsDir)) {
+            const fullPath = path.join(fullWsDir, fname);
+            try {
+              const st = fs.statSync(fullPath);
+              if (st.isFile() && now - st.mtimeMs > STAGED_UPLOAD_TTL_MS) {
+                fs.unlinkSync(fullPath);
+              }
+            } catch {
+              // Ignore per-file stat/unlink failures
+            }
+          }
+        }
+      }
+    } catch {
+      // Ignore directory sweep errors
+    }
+  }
+
+  function resolveStagedUploadContent(workspaceId, body) {
+    const uploadId = String(body.uploadId || '').trim();
+    if (!/^upl_[a-z0-9]{8,40}$/i.test(uploadId)) {
+      throw new AppError('NOT_FOUND', 404, 'Uploaded file not found or expired. Please re-upload.');
+    }
+    const entry = stagedUploads.get(uploadId);
+    if (!entry || entry.workspaceId !== workspaceId || entry.expiresAtMs <= Date.now() || !fs.existsSync(entry.filePath)) {
+      if (entry && entry.expiresAtMs <= Date.now()) {
+        removeStagedUpload(uploadId);
+      }
+      throw new AppError('NOT_FOUND', 404, 'Uploaded file not found or expired. Please re-upload.');
+    }
+
+    const archiveOpts = {
+      maxEntryBytes: config.maxArchiveEntryBytes,
+      maxTotalBytes: config.maxArchiveTotalBytes,
+    };
+
+    if (entry.kind === 'zip') {
+      const requestedMember = typeof body.memberName === 'string' && body.memberName.trim() !== ''
+        ? body.memberName.trim()
+        : (entry.members.length === 1 ? entry.members[0].name : '');
+      if (!requestedMember) {
+        throw new AppError('VALIDATION_ERROR', 400, 'Select a file inside the ZIP archive before inspecting or importing.');
+      }
+      const memberBuf = extractZipEntryBuffer(entry.filePath, requestedMember, archiveOpts);
+      const content = decodeTextBuffer(memberBuf);
+      return {
+        content,
+        filename: `${entry.filename}::${requestedMember}`,
+        effectiveMaxBytes: Math.max(config.maxUploadBytes, config.maxArchiveEntryBytes),
+        warnings: Array.isArray(entry.warnings) ? [...entry.warnings] : [],
+        memberName: requestedMember,
+        sheetName: null,
+        sheets: [],
+      };
+    }
+
+    if (entry.kind === 'xlsx') {
+      const sheetSelector = body.sheetName !== undefined && body.sheetName !== null && String(body.sheetName).trim() !== ''
+        ? String(body.sheetName).trim()
+        : (body.sheetIndex !== undefined ? Number(body.sheetIndex) : undefined);
+      const sheetRes = readXlsxSheetAsCsv(entry.filePath, sheetSelector, archiveOpts);
+      return {
+        content: sheetRes.csv,
+        filename: `${entry.filename}::${sheetRes.sheetName}`,
+        effectiveMaxBytes: Math.max(config.maxUploadBytes, config.maxArchiveEntryBytes),
+        warnings: sheetRes.warnings,
+        memberName: null,
+        sheetName: sheetRes.sheetName,
+        sheets: sheetRes.sheets,
+      };
+    }
+
+    if (entry.sizeBytes > config.maxArchiveEntryBytes) {
+      throw new AppError(
+        'PAYLOAD_TOO_LARGE',
+        413,
+        `Uploaded file exceeds the ${Math.round(config.maxArchiveEntryBytes / (1024 * 1024))} MiB text limit.`,
+      );
+    }
+    const rawBuf = fs.readFileSync(entry.filePath);
+    return {
+      content: decodeTextBuffer(rawBuf),
+      filename: entry.filename,
+      effectiveMaxBytes: Math.max(config.maxUploadBytes, config.maxArchiveEntryBytes),
+      warnings: [],
+      memberName: null,
+      sheetName: null,
+      sheets: [],
+    };
+  }
+
+  route('POST', '/api/workspaces/:workspaceId/imports/files', async (req, res, params) => {
+    const auth = authenticate(req);
+    checkWorkspace(auth, params.workspaceId);
+    pruneStagedUploads();
+
+    if (stagedUploads.size >= MAX_STAGED_UPLOADS) {
+      const oldestId = stagedUploads.keys().next().value;
+      if (oldestId) removeStagedUpload(oldestId);
+    }
+
+    const rawFilename = String(req.headers['x-filename'] || 'upload.csv');
+    const filename = sanitizeUploadFilename(rawFilename, 'upload.csv');
+    const safeWsDir = String(params.workspaceId).replace(/[^a-zA-Z0-9_-]/g, '_');
+    const uploadId = `upl_${crypto.randomBytes(12).toString('hex')}`;
+    const destPath = path.resolve(uploadsRoot, safeWsDir, `${uploadId}.bin`);
+    if (!destPath.startsWith(uploadsRoot + path.sep)) {
+      throw new AppError('VALIDATION_ERROR', 400, 'Invalid upload destination.');
+    }
+
+    const sizeBytes = await streamRequestToFile(req, destPath, config.maxArchiveBytes);
+    let inspected;
+    try {
+      inspected = inspectUploadedFile(destPath, filename, {
+        maxEntryBytes: config.maxArchiveEntryBytes,
+        maxTotalBytes: config.maxArchiveTotalBytes,
+      });
+    } catch (err) {
+      safeUnlink(destPath);
+      throw err;
+    }
+
+    const now = Date.now();
+    const expiresAtMs = now + STAGED_UPLOAD_TTL_MS;
+    stagedUploads.set(uploadId, {
+      id: uploadId,
+      workspaceId: params.workspaceId,
+      userId: auth.user.id,
+      filePath: destPath,
+      filename: inspected.filename,
+      sizeBytes,
+      kind: inspected.kind,
+      members: inspected.members,
+      skippedEntries: inspected.skippedEntries,
+      sheets: inspected.sheets,
+      totalUncompressedBytes: inspected.totalUncompressedBytes,
+      warnings: inspected.warnings,
+      createdAtMs: now,
+      expiresAtMs,
+    });
+
+    sendJson(res, 201, {
+      uploadId,
+      filename: inspected.filename,
+      sizeBytes,
+      kind: inspected.kind,
+      members: inspected.members,
+      skippedEntries: inspected.skippedEntries,
+      sheets: inspected.sheets,
+      totalUncompressedBytes: inspected.totalUncompressedBytes,
+      warnings: inspected.warnings,
+      expiresAt: new Date(expiresAtMs).toISOString(),
+    });
+  });
+
+  route('DELETE', '/api/workspaces/:workspaceId/imports/files/:uploadId', async (req, res, params) => {
+    const auth = authenticate(req);
+    checkWorkspace(auth, params.workspaceId);
+    const entry = stagedUploads.get(params.uploadId);
+    if (!entry || entry.workspaceId !== params.workspaceId) {
+      throw new AppError('NOT_FOUND', 404, 'Uploaded file not found.');
+    }
+    removeStagedUpload(params.uploadId);
+    sendJson(res, 200, { deletedUploadId: params.uploadId });
+  });
 
   route('POST', '/api/workspaces/:workspaceId/imports/inspect', async (req, res, params) => {
     const auth = authenticate(req);
     const { workspace } = checkWorkspace(auth, params.workspaceId);
     const body = await readJsonBody(req, config.maxUploadBytes);
+
+    let content = body.content;
+    let filename = body.filename || 'upload.csv';
+    let effectiveMaxBytes = config.maxUploadBytes;
+    let extraWarnings = [];
+    let resolvedMeta = {};
+
+    if (body.uploadId) {
+      const resolved = resolveStagedUploadContent(params.workspaceId, body);
+      content = resolved.content;
+      filename = resolved.filename;
+      effectiveMaxBytes = resolved.effectiveMaxBytes;
+      extraWarnings = resolved.warnings;
+      resolvedMeta = {
+        uploadId: String(body.uploadId),
+        memberName: resolved.memberName,
+        sheetName: resolved.sheetName,
+        ...(resolved.sheets.length > 0 ? { sheets: resolved.sheets } : {}),
+      };
+    }
+
     const inspection = inspectUpload(db, params.workspaceId, {
-      content: body.content,
-      filename: body.filename || 'upload.csv',
+      content,
+      filename,
       format: body.format || 'auto',
       datasetType: body.datasetType,
       skipRows: body.skipRows,
-      maxBytes: config.maxUploadBytes,
+      maxBytes: effectiveMaxBytes,
     });
     if (inspection.format === 'edi210' && Number(workspace.is_demo) !== 1) {
       assertEntitlement(db, auth.user.id, 'edi210', {
@@ -2072,7 +2387,10 @@ export function createAppServer(opts = {}) {
         isDemo: false,
       });
     }
-    sendJson(res, 200, inspection);
+    if (extraWarnings.length > 0) {
+      inspection.warnings = [...extraWarnings, ...(Array.isArray(inspection.warnings) ? inspection.warnings : [])];
+    }
+    sendJson(res, 200, { ...inspection, ...resolvedMeta });
   });
 
   route('POST', '/api/workspaces/:workspaceId/imports', async (req, res, params) => {
@@ -2080,6 +2398,17 @@ export function createAppServer(opts = {}) {
     const { workspace } = checkWorkspace(auth, params.workspaceId);
     const body = await readJsonBody(req, config.maxUploadBytes);
     const isDemo = Number(workspace.is_demo) === 1;
+
+    let content = body.content;
+    let filename = body.filename || 'upload.csv';
+    let effectiveMaxBytes = config.maxUploadBytes;
+
+    if (body.uploadId) {
+      const resolved = resolveStagedUploadContent(params.workspaceId, body);
+      content = resolved.content;
+      filename = resolved.filename;
+      effectiveMaxBytes = resolved.effectiveMaxBytes;
+    }
 
     if (String(body.format || '').toLowerCase() === 'edi210' && !isDemo) {
       assertEntitlement(db, auth.user.id, 'edi210', { workspaceId: params.workspaceId, isDemo: false });
@@ -2089,13 +2418,13 @@ export function createAppServer(opts = {}) {
       workspaceId: params.workspaceId,
       vendorId: body.vendorId || null,
       datasetType: body.datasetType,
-      content: body.content,
-      filename: body.filename || 'upload.csv',
+      content,
+      filename,
       format: body.format || 'auto',
       presetCode: body.presetCode || null,
-      columnMap: body.columnMap,
+      columnMap: body.columnMap || body.mapping,
       skipRows: body.skipRows,
-      maxBytes: config.maxUploadBytes,
+      maxBytes: effectiveMaxBytes,
     });
 
     const importBatchId = result.batch?.id || result.batchId || null;
@@ -2502,6 +2831,7 @@ export function createAppServer(opts = {}) {
     try {
       pruneExpiredSessions(db);
       pruneExpiredDemoUsers(db, config.demoSessionTtlHours);
+      pruneStagedUploads();
     } catch {
       // Ignore transient cleanup error
     }

@@ -56,7 +56,17 @@ export const RULE_CODES = Object.freeze([
   'LTL-CLSS',
 ]);
 
-export const MAX_UPLOAD_BYTES_DEFAULT = 10 * 1024 * 1024; // 10 MiB hard cap
+export const MAX_UPLOAD_BYTES_DEFAULT = 10 * 1024 * 1024; // 10 MiB text/JSON default cap
+export const MAX_ARCHIVE_UPLOAD_BYTES_DEFAULT = 100 * 1024 * 1024; // 100 MiB .zip / .xlsx streamed upload cap
+export const MAX_ARCHIVE_ENTRY_BYTES_DEFAULT = 100 * 1024 * 1024; // 100 MiB max uncompressed single member
+export const MAX_ARCHIVE_TOTAL_BYTES_DEFAULT = 250 * 1024 * 1024; // 250 MiB max declared total archive size
+export const MAX_ARCHIVE_ENTRIES_DEFAULT = 100;
+export const MAX_ARCHIVE_RATIO_DEFAULT = 100;
+export const MAX_XLSX_ROWS_DEFAULT = 100_000;
+export const MAX_XLSX_COLS_DEFAULT = 128;
+export const SUPPORTED_UPLOAD_EXTENSIONS = Object.freeze([
+  '.csv', '.tsv', '.txt', '.json', '.edi', '.210', '.x12', '.zip', '.xlsx',
+]);
 
 export const DISCLAIMERS = Object.freeze({
   automatedEstimate:
@@ -115,6 +125,8 @@ export const API_ROUTES = Object.freeze({
   wmsOrders: 'GET /api/workspaces/:workspaceId/wms-orders',
   storageSnapshots: 'GET /api/workspaces/:workspaceId/storage-snapshots',
   ltlBols: 'GET /api/workspaces/:workspaceId/ltl-bols',
+  importsUploadFile: 'POST /api/workspaces/:workspaceId/imports/files',
+  importsDeleteFile: 'DELETE /api/workspaces/:workspaceId/imports/files/:uploadId',
   importsInspect: 'POST /api/workspaces/:workspaceId/imports/inspect',
   importsCommit: 'POST /api/workspaces/:workspaceId/imports',
   importsList: 'GET /api/workspaces/:workspaceId/imports',

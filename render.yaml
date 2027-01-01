@@ -3,7 +3,7 @@
 # NOTE ON PERSISTENT STORAGE:
 # - Render's free tier uses an ephemeral disk that wipes SQLite on sleep/redeploy.
 # - The `disk:` mount below requires a paid Render instance (starter ~ $7/mo).
-# - For $0 testing before launch, run locally + Cloudflare Tunnel (see DEPLOY_AND_KEYS.md).
+# - For pre-launch testing without a paid disk, test locally or attach a temporary disk.
 
 services:
   - type: web
@@ -44,6 +44,8 @@ services:
       - key: DODO_CHECKOUT_URL
         sync: false
       - key: DODO_WEBHOOK_SECRET
+        sync: false
+      - key: DODO_API_BASE
         sync: false
       - key: DODO_API_KEY
         sync: false

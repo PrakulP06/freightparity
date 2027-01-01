@@ -3,7 +3,7 @@
  *
  * Powered exclusively by Dodo Payments (UPI / UPI AutoPay in India, global cards & tax/VAT/GST).
  * Pure ESM, zero external runtime dependencies. Uses built-in node:crypto only.
- * Matches docs/ARCHITECTURE.md §7.6 and docs/SECURITY.md §13.
+ * Matches docs/SECURITY.md.
  */
 
 import crypto from 'node:crypto';
